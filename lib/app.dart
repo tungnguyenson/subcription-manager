@@ -52,6 +52,8 @@ import 'package:subdock/ui/screens/reminder_rules_screen.dart';
 import 'package:subdock/ui/screens/reminders_screen.dart';
 import 'package:subdock/ui/screens/about_screen.dart';
 import 'package:subdock/ui/screens/backup_screen.dart';
+import 'package:subdock/ui/schedule_presenter.dart';
+import 'package:subdock/ui/screens/schedule_screen.dart';
 import 'package:subdock/ui/screens/settings_screen.dart';
 import 'package:subdock/ui/screens/upcoming_screen.dart';
 import 'package:subdock/ui/theme.dart';
@@ -981,6 +983,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           onOpenServices: _openServices,
           onOpenSources: _openSources,
           onOpenReminders: _openReminderRules,
+          onOpenSchedule: _openSchedule,
+          scheduleLine: '${_plan.alerts.length}/${NotificationPlanner.budget}',
           onOpenHistory: _openHistory,
           // Still wired: the warning banner at the top of Settings offers an
           // export, and someone told their list has never been copied
@@ -1212,6 +1216,33 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       onToggleLead: (lead, on) =>
           widget.settings.save(_settings.withLead(lead, on)),
       onPickTime: _pickRemindTime,
+    ),
+  );
+
+  /// The whole plan, as a schedule.
+  ///
+  /// Its own stream, and the plan computed inside the builder rather than read
+  /// from `_plan`. Trap 59: a pushed route keeps the widget it was built with,
+  /// so a snapshot taken at push time would go stale the moment anything is
+  /// edited from here -- and every row on this screen opens an item. The
+  /// planner is a pure function, so recomputing it costs nothing worth saving.
+  void _openSchedule() => _push(
+    StreamBuilder<List<TrackedItem>>(
+      initialData: _items,
+      stream: widget.repository.observeAll(),
+      builder: (context, snapshot) {
+        final items = snapshot.data ?? const <TrackedItem>[];
+        final today = LocalDate.today();
+        return ScheduleScreen(
+          view: SchedulePresenter.build(
+            items,
+            NotificationPlanner.plan(items, _categories, LocalDateTime.now()),
+            today,
+          ),
+          today: today,
+          onOpen: _openItemById,
+        );
+      },
     ),
   );
 

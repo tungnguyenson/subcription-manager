@@ -379,6 +379,10 @@ void main() {
     await shot('reminders');
     await pop();
 
+    await tapText(S.t.rowSchedule);
+    await shot('schedule');
+    await pop();
+
     // The backup channel that exists off iOS. iCloud is unsupported in this
     // harness, so its row is absent, which is the correct Android screen.
     await tapText(S.t.rowFile);

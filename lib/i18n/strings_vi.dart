@@ -915,6 +915,41 @@ class ViStrings implements Strings {
 
   @override
   String get remindersDefaultSchedule => 'Thang nhắc mặc định';
+
+  @override
+  String get rowSchedule => 'Nhắc hạn đã đặt';
+  @override
+  String scheduleHolds(int held, int budget) =>
+      'Đang dùng $held trên $budget suất nhắc hạn';
+  @override
+  String scheduleKeepsGoing(int count) =>
+      'Trong đó $count cái tự lặp, tức là vẫn tới kể cả khi bạn không mở '
+      'Subdock lần nào nữa.';
+  @override
+  String scheduleSilentHeading(int count) => 'Không được nhắc ($count)';
+  @override
+  String get scheduleNothing => 'Chưa có nhắc hạn nào được đặt.';
+  @override
+  String get scheduleRepeatsDaily => 'lặp hằng ngày';
+  @override
+  String get scheduleRepeatsWeekly => 'lặp hằng tuần';
+  @override
+  String get scheduleRepeatsMonthly => 'lặp hằng tháng';
+  @override
+  String get scheduleRepeatsYearly => 'lặp hằng năm';
+  @override
+  String get scheduleReasonOff => 'Đã tắt nhắc';
+  @override
+  String get scheduleReasonClosed => 'Đã đóng';
+  @override
+  String get scheduleReasonNoRoom => 'Hết suất';
+  @override
+  String get scheduleReasonLadderDone => 'Mọi nấc đều đã qua';
+  @override
+  String get scheduleSource =>
+      'Đây là những gì Subdock đã yêu cầu điện thoại giữ, không phải số đọc '
+      'được từ điện thoại.';
+
   @override
   String get remindersSchedule => 'Thang nhắc';
 

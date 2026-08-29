@@ -107,6 +107,46 @@ abstract class SettingsStrings {
   String get remindersDefaultSchedule;
   String get remindersSchedule;
 
+  // ---- the schedule, as the phone is holding it ----
+
+  /// The row in Settings, and the title of the screen behind it.
+  String get rowSchedule;
+
+  /// `43 of 50 reminders scheduled`. The one number the screen exists for.
+  String scheduleHolds(int held, int budget);
+
+  /// Said under the count, once, when any of the scheduled ones repeat.
+  ///
+  /// Carries the count rather than a bare "some", because the whole point of
+  /// the line is the size of the share that survives without the app.
+  String scheduleKeepsGoing(int count);
+
+  /// The heading over the items that get nothing.
+  String scheduleSilentHeading(int count);
+
+  /// Said when the whole plan is empty, which is a real state and not an
+  /// error: an app with no items, or one whose every item is switched off.
+  String get scheduleNothing;
+
+  /// The repeat note on one row. Four, because the platforms match on four
+  /// calendar shapes and nothing else.
+  String get scheduleRepeatsDaily;
+  String get scheduleRepeatsWeekly;
+  String get scheduleRepeatsMonthly;
+  String get scheduleRepeatsYearly;
+
+  /// Why one item is getting nothing, in a few words.
+  ///
+  /// Short on purpose. The item's own screen says the same four things in a
+  /// sentence each, with room to explain; this is one line in a list.
+  String get scheduleReasonOff;
+  String get scheduleReasonClosed;
+  String get scheduleReasonNoRoom;
+  String get scheduleReasonLadderDone;
+
+  /// Why the numbers here are the app's own and not the phone's.
+  String get scheduleSource;
+
   /// Why the unlit rungs went flat. Said on both ladder editors.
   ///
   /// Carries the number rather than spelling it, so the cap and the sentence

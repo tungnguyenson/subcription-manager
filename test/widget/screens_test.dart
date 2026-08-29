@@ -620,9 +620,9 @@ void main() {
       expect(find.text('VND'), findsOneWidget);
       expect(find.text('English'), findsOneWidget);
       expect(find.text('Not yet'), findsOneWidget);
-      // Four destinations, currency, language, the one backup channel that
+      // Five destinations, currency, language, the one backup channel that
       // exists without a cloud behind it, and About at the very bottom.
-      expect(find.text('›'), findsNWidgets(8));
+      expect(find.text('›'), findsNWidgets(9));
 
       await tester.tap(find.text('VND'));
       await tester.tap(find.text('English'));

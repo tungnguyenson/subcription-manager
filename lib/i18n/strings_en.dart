@@ -944,6 +944,41 @@ class EnStrings implements Strings {
 
   @override
   String get remindersDefaultSchedule => 'Default schedule';
+
+  @override
+  String get rowSchedule => 'Scheduled reminders';
+  @override
+  String scheduleHolds(int held, int budget) =>
+      '$held of $budget reminder slots in use';
+  @override
+  String scheduleKeepsGoing(int count) =>
+      '$count of them repeat on their own, so they keep arriving even if you '
+      'never open Subdock again.';
+  @override
+  String scheduleSilentHeading(int count) => 'Getting nothing ($count)';
+  @override
+  String get scheduleNothing => 'Nothing is scheduled.';
+  @override
+  String get scheduleRepeatsDaily => 'repeats daily';
+  @override
+  String get scheduleRepeatsWeekly => 'repeats weekly';
+  @override
+  String get scheduleRepeatsMonthly => 'repeats monthly';
+  @override
+  String get scheduleRepeatsYearly => 'repeats yearly';
+  @override
+  String get scheduleReasonOff => 'Reminders off';
+  @override
+  String get scheduleReasonClosed => 'Closed';
+  @override
+  String get scheduleReasonNoRoom => 'No slot left';
+  @override
+  String get scheduleReasonLadderDone => 'Every reminder has passed';
+  @override
+  String get scheduleSource =>
+      'This is what Subdock asked the phone to hold, not a reading taken from '
+      'the phone.';
+
   @override
   String get remindersSchedule => 'Schedule';
 
