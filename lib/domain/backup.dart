@@ -76,7 +76,7 @@ class Backup {
     required this.sources,
     required this.items,
     required this.history,
-    this.defaultLeadDays = const [3, 0],
+    this.defaultLeadDays = const [Reminders.defaultLead],
     this.remindAt = Reminders.defaultRemindAt,
     this.defaultSourceId,
     required this.exportedAt,
@@ -379,10 +379,16 @@ abstract final class BackupCodec {
   /// empty list here is a file missing the key, and restoring silence is worse
   /// than restoring the default.
   static List<int> _leadDefaults(Object? raw) {
-    const fallback = [3, 0];
+    const fallback = [Reminders.defaultLead];
     if (raw is! Map<String, dynamic>) return fallback;
     final leads = _ints(raw['defaultLeadDays']);
-    return leads.isEmpty ? fallback : leads;
+    if (leads.isEmpty) return fallback;
+    // Clamped, because a file written before the cap can carry three rungs
+    // and this value seeds every item added afterwards. Furthest out first is
+    // the order they fire in, so taking the head keeps the earliest warnings.
+    return (leads.toList()..sort((a, b) => b.compareTo(a)))
+        .take(Reminders.maxRungs)
+        .toList();
   }
 
   static String? _defaultSource(Object? raw) {

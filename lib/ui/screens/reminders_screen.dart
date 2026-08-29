@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:subdock/domain/local_date.dart';
 import 'package:subdock/domain/model.dart';
+import 'package:subdock/domain/reminders.dart';
 import 'package:subdock/ui/reminders_presenter.dart';
 import 'package:subdock/ui/theme.dart';
 import 'package:subdock/ui/widgets/headers.dart';
@@ -42,7 +43,12 @@ class RemindersScreen extends StatelessWidget {
 
   /// The rungs offered, whether or not the item currently uses them. A ladder
   /// the user can only remove from is a ladder they cannot repair.
-  static const List<int> offeredLeads = [30, 7, 3, 1, 0];
+  ///
+  /// [Reminders.offered] rather than a list of its own. This screen used to
+  /// offer `[30, 7, 3, 1, 0]`, the app-wide defaults screen `[7, 3, 0]` and
+  /// the add form `[0, 1, 3, 7]`, so which rungs existed depended on which
+  /// screen the user was standing on.
+  static List<int> get offeredLeads => Reminders.offered;
 
   @override
   Widget build(BuildContext context) {
@@ -57,9 +63,15 @@ class RemindersScreen extends StatelessWidget {
     };
 
     // Anything the item holds that is not one of the standard rungs still gets
-    // a row, at its own place in the ladder.
+    // a row, at its own place in the ladder. That covers a lead set before the
+    // offered list shrank, and a lead restored from an older backup.
     final leads = {...offeredLeads, ...item.leadDays}.toList()
       ..sort((a, b) => b.compareTo(a));
+
+    // A rung the user has not lit cannot be lit while the ladder is full. The
+    // switch is disabled rather than the tap being swallowed: a toggle that
+    // slides back on its own reads as the write having failed.
+    final full = item.leadDays.length >= Reminders.maxRungs;
 
     return ListView(
       padding: SubdockSpacing.screenPadding(context),
@@ -82,7 +94,9 @@ class RemindersScreen extends StatelessWidget {
                     ? null
                     : RemindersPresenter.detail(ladder[lead]!, item.remindAt),
                 next: ladder[lead]?.status == ReminderStatus.next,
-                onChanged: onToggleLead == null
+                onChanged:
+                    onToggleLead == null ||
+                        (full && !item.leadDays.contains(lead))
                     ? null
                     : (on) => onToggleLead!(lead, on),
               ),
@@ -99,6 +113,9 @@ class RemindersScreen extends StatelessWidget {
             ),
           ],
         ),
+        // Only once the ladder is full, which is when the flat switches need
+        // explaining. See the same rule on the defaults screen.
+        if (full) Footnote(S.t.remindersRungCap(Reminders.maxRungs)),
         Footnote(RemindersPresenter.budgetLine(heldSlots, droppedElsewhere)),
         const SizedBox(height: 24),
         QuietButton(

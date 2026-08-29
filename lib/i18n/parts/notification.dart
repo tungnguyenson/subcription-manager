@@ -25,7 +25,7 @@ abstract class NotificationStrings {
   String get notifDueToday;
   String get notifDueTomorrow;
   String notifDueInDays(int days);
-  String get notifOverdue;
+
   String get notifVerify;
   String get notifSnoozed;
 

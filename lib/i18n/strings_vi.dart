@@ -517,12 +517,7 @@ class ViStrings implements Strings {
   String get timelineSnoozed => 'Bạn đã hẹn nhắc lại';
   @override
   String get timelineVerify => 'Kiểm lại ngày còn đúng không';
-  @override
-  String get timelineNag => 'Vẫn chưa ghi nhận đã trả';
-  @override
-  String timelineNagEvery(int stepDays) =>
-      'Rồi ${stepDays == 1 ? 'mỗi ngày' : 'mỗi $stepDays ngày'} cho tới khi '
-      'bạn ghi nhận đã trả';
+
   @override
   String timelineReminderAt(String time) => 'Nhắc lúc $time';
   @override
@@ -922,6 +917,11 @@ class ViStrings implements Strings {
   String get remindersDefaultSchedule => 'Thang nhắc mặc định';
   @override
   String get remindersSchedule => 'Thang nhắc';
+
+  @override
+  String remindersRungCap(int most) =>
+      'Nhiều nhất $most lần nhắc cho mỗi mục. Mỗi lần nhắc chiếm một suất '
+      'trong số điện thoại chịu giữ cho app này.';
   @override
   String get remindersTimeOfDay => 'Giờ trong ngày';
   @override
@@ -1261,8 +1261,7 @@ class ViStrings implements Strings {
   String get notifDueTomorrow => 'Đến hạn ngày mai';
   @override
   String notifDueInDays(int days) => 'Còn $days ngày nữa đến hạn';
-  @override
-  String get notifOverdue => 'Đã quá hạn';
+
   @override
   String get notifVerify => 'Kiểm lại ngày này còn đúng không';
   @override

@@ -483,7 +483,7 @@ Giờ nhắc mặc định **08:30 sáng**.
 
 iOS chỉ giữ tối đa **64 local notification đang chờ** cho mỗi app. Con số này đã đo, không phải trích: `integration_test/notification_ceiling_test.dart` chạy trên iPhone iOS 26.5 cho `xin 64 giữ 64`, `xin 65 giữ 64`, `xin 128 giữ 64`. Đo lại vì Apple hiện không nêu con số đó ở bất cứ trang tài liệu nào còn sống.
 
-Với 5 SIM (mỗi SIM 2 tới 3 mục, mỗi mục 3 tới 5 mốc) cộng 10 dịch vụ, con số vượt trần dễ dàng.
+Ngân sách của app là 50, và mỗi mục chiếm nhiều nhất hai suất, nên trần chạm ở **25 dịch vụ dùng hai nấc** hoặc 50 dịch vụ dùng một nấc. Câu cũ ở đây tính theo thang 3 tới 5 mốc mỗi mục, thang đó không còn.
 
 **Cái bẫy nằm ở chỗ iOS giữ 64 cái được đưa vào SAU CÙNG, không phải 64 cái bắn sớm nhất.** Đưa vào 100 cái đánh số 0 tới 99 theo thứ tự ngày tăng dần thì nó giữ lại 36 tới 99. Luật "bắn sớm nhất thì được giữ" là hành vi của iOS 9 trở về trước, và tài liệu này từng ghi theo luật cũ đó.
 
@@ -499,11 +499,13 @@ Nên phần đặt lịch không phải là "gọi hàm đặt thông báo cho t
 2. **Xóa sạch rồi tính lại**, không cộng dồn vào lịch cũ.
 3. **Xếp hạng theo mức rủi ro giảm dần, rồi tới ngày tăng dần.** Mục Mức 1 được cấp trọn thang nhắc trước khi mục Mức 2 được cấp mốc thứ hai.
 4. **Chỉ đặt 50 cái, chừa 14 chỗ trống.** Không dùng hết 64 để còn chỗ cho thông báo phát sinh.
-5. ~~**Chỉ xét các mốc trong 60 ngày tới.**~~ Đã bỏ, xem mục 7.6. Chân trời 60 ngày giờ chỉ chặn nhắc lại sau hạn.
+5. ~~**Chỉ xét các mốc trong 60 ngày tới.**~~ Đã bỏ hẳn, xem mục 7.6. Chân trời 60 ngày từng chỉ còn chặn nhắc lại sau hạn, và nhắc lại sau hạn nay cũng đã bỏ, nên hằng số đó không còn.
 6. ~~**Không bao giờ dùng trigger lặp lại** của iOS, vì nó không cho phép nội dung khác nhau theo từng lần.~~ Nêu quá rộng, xem mục 7.6. Đúng với nhắc lại sau hạn, không đúng với một nấc lead của gói lặp.
 7. **Nếu phải cắt, ghi lại và hiện cảnh báo trong Cài đặt.** Cắt âm thầm là đúng kiểu lỗi mà mục 7.1 nói tới.
 
-Điểm 3 cũng đã lỗi thời: không còn thang mức rủi ro để xếp theo, nên `_ordered` chia suất theo vòng, mỗi mục một suất trước khi mục nào có suất thứ hai, và trong một vòng thì mọi thứ bắn trước hạn đứng trước nhắc lại sau hạn. Xem bẫy 60 trong CLAUDE.md.
+Điểm 3 cũng đã lỗi thời: không còn thang mức rủi ro để xếp theo, nên `_ordered` chia suất theo vòng, mỗi mục một suất trước khi mục nào có suất thứ hai. Xem bẫy 60 trong CLAUDE.md.
+
+**Phép chia suất giờ là số học đơn giản, và đó là chủ ý.** Một mục sinh ra nhiều nhất hai cái hẹn, vì thang nhắc bị chặn ở hai nấc, nên 50 suất đủ cho 50 dịch vụ ở một nấc và 25 dịch vụ ở hai nấc. Trước đây một mục quá hạn nhắc hằng ngày tự nó sinh sáu mươi cái hẹn, nên không ai trả lời được câu "bao nhiêu dịch vụ thì đầy". Xem bẫy 62.
 
 Thêm `BGAppRefreshTask` để iOS tự chạy nạp lại trong nền. Nói thật là iOS tự quyết khi nào chạy và không đảm bảo đúng giờ, nên đây là lớp phòng hờ, lớp chính vẫn là nạp lại lúc mở app.
 
@@ -561,10 +563,12 @@ mục này ghi lại các phương án đã cân, kèm cái đã chọn.
 
 #### Hai điều ở mục 7.3 nay đã sai
 
-**Điểm 5, "chỉ xét các mốc trong 60 ngày tới", đã bỏ.** Chân trời 60 ngày giờ chỉ chặn
-nhắc lại sau hạn, thứ vốn không có điểm dừng tự nhiên. Nấc thang, hoãn và đối chiếu đều
-đếm được nên không cần chặn, và chặn chúng làm một cái hộ chiếu còn mười tám tháng hiện ra
-màn hình không có nhắc hạn nào. Xem bẫy 60 trong CLAUDE.md.
+**Điểm 5, "chỉ xét các mốc trong 60 ngày tới", đã bỏ.** Chân trời 60 ngày sinh ra để
+chặn nhắc lại sau hạn, thứ vốn không có điểm dừng tự nhiên. Nấc thang, hoãn và đối chiếu
+đều đếm được nên không cần chặn, và chặn chúng làm một cái hộ chiếu còn mười tám tháng
+hiện ra màn hình không có nhắc hạn nào. Xem bẫy 60 trong CLAUDE.md.
+
+Nhắc lại sau hạn nay cũng đã bỏ, nên hằng số chân trời không còn tồn tại. Xem bẫy 62.
 
 **Điểm 6, "không bao giờ dùng trigger lặp lại", đúng nhưng nêu quá rộng.** Lý do thật là
 trigger lặp không đổi được nội dung theo từng lần bắn, và không huỷ được một lần riêng lẻ.
@@ -703,10 +707,36 @@ một scope lịch, thuộc nhóm nhạy cảm, tức là mất cả ba thứ m�
 Vì vậy nó được ghi lại chứ không loại bỏ. Nhưng nó là lớp thứ ba, sau nhắc hạn lặp và lịch
 hệ thống, và nếu làm thì kênh cục bộ vẫn phải là kênh chính.
 
+#### Nhắc lại sau hạn đã bỏ, và thang nhắc chặn ở hai nấc
+
+Quyết định của chủ dự án, và lý do là chính nguyên tắc app đứng trên: **thứ đáng gửi là
+lời nhắc lúc tai nạn chưa xảy ra.** Sau hạn thì hậu quả tự tới, dịch vụ bị cắt hoặc nhà
+cung cấp tự gửi thông báo, nên một dòng chữ nữa của app ở đó lặp lại tin người dùng sắp
+nhận được từ nơi khác.
+
+Cái giá phải trả cho nó thì lớn: nhắc lại sau hạn là loại alert duy nhất **không đếm
+được**, một cái mỗi ngày cho tới khi việc xong, nên nó kéo theo ba luật chia phần chỉ tồn
+tại vì nó. Cả ba đã bỏ cùng nó. Đo trước khi bỏ: một mục quá hạn nhắc hằng ngày, trong
+danh sách 11 mục, giữ 40 trên 50 suất và đẩy 21 cái hẹn của các mục khác ra ngoài.
+
+Cùng lúc, thang nhắc chặn ở **hai nấc**, mặc định một nấc báo trước 3 ngày, chọn trong
+`1, 3, 7, 14, 30`. Ba lý do:
+
+- **Ngân sách đọc ra được.** 50 suất chia cho nhiều nhất 2 nấc là 25 dịch vụ, một con số
+  trả lời được. Trước đây không ai trả lời được.
+- **Nấc càng gần hạn càng lặp được.** 87% ngày đến hạn ở nấc 1 ngày, 81% ở nấc 3 ngày,
+  68% ở nấc 7 ngày, không ngày nào ở nấc 30 ngày trên gói hàng tháng. Xem mục dưới.
+- **Một danh sách, ba nơi.** App từng có ba danh sách nấc khác nhau, nên nấc nào tồn tại
+  phụ thuộc vào người dùng đang đứng ở màn hình nào.
+
+Nhóm `Documents` là ngoại lệ duy nhất còn giữ mặc định riêng, `[30, 7]`, vì hộ chiếu hay
+bằng lái làm bằng lịch hẹn chứ không bằng một cú bấm Trả tiền, và 3 ngày ở đó là báo tin
+chứ không phải giao việc.
+
 #### Thứ tự đã chốt
 
 1. **Nhắc hạn lặp.** Rẻ nhất, nằm trong kiến trúc sẵn có, xoá phần lớn sự phụ thuộc vào
-   việc mở app.
+   việc mở app. Đã làm.
 2. **Một chỗ báo tình trạng ở cấp toàn app.** Hiện việc "mục này không được đặt lịch" chỉ
    nằm trong chú thích màn Chi tiết của đúng mục đó, nên người có sáu mươi mục không có
    cách nào biết mười mục đang im. Đây là phần trung thực: khi không bảo đảm được thì phải

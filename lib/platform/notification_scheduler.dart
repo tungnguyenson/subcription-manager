@@ -435,10 +435,7 @@ class NotificationScheduler {
       payload: alert.itemId,
       // The wording survives repeating, which is why a lead rung may. `_title`
       // reads `leadDays`, not the date, so "Due in 3 days" is true on every
-      // firing of a rung that is always three days out. A nag would not
-      // survive it -- it has to be able to say something different each time
-      // and to stop the moment the thing is handled -- which is why the
-      // planner never marks one as repeating.
+      // firing of a rung that is always three days out.
     );
   }
 
@@ -448,7 +445,6 @@ class NotificationScheduler {
       1 => S.t.notifDueTomorrow,
       final days => S.t.notifDueInDays(days),
     },
-    AlertReason.nag => S.t.notifOverdue,
     AlertReason.verify => S.t.notifVerify,
     AlertReason.snoozed => S.t.notifSnoozed,
   };

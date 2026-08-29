@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:subdock/data/settings_store.dart';
+import 'package:subdock/domain/reminders.dart';
 import 'package:subdock/ui/item_presenter.dart';
 import 'package:subdock/ui/theme.dart';
 import 'package:subdock/ui/widgets/headers.dart';
@@ -72,12 +73,23 @@ class ReminderRulesScreen extends StatelessWidget {
               ToggleRow(
                 label: ItemPresenter.leadLabel(lead),
                 value: settings.defaultLeadDays.contains(lead),
-                onChanged: onToggleLead == null
+                // Same cap as one item's own ladder, and disabled the same
+                // way. See [AppSettings.withLead] for why a full rail refuses
+                // rather than evicting.
+                onChanged:
+                    onToggleLead == null ||
+                        (settings.defaultLeadDays.length >=
+                                Reminders.maxRungs &&
+                            !settings.defaultLeadDays.contains(lead))
                     ? null
                     : (on) => onToggleLead!(lead, on),
               ),
           ],
         ),
+        // Only once the rail is full. Before that it is a rule nobody has met
+        // yet, and this screen states what is true rather than what might be.
+        if (settings.defaultLeadDays.length >= Reminders.maxRungs)
+          Footnote(S.t.remindersRungCap(Reminders.maxRungs)),
         SectionLabel(S.t.remindersTimeOfDay),
         GroupedCard(
           children: [

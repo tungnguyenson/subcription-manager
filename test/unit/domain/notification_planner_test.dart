@@ -133,15 +133,12 @@ void main() {
     expect(leads, [d('2027-05-02'), d('2027-05-25')]);
   });
 
-  // A nag has no last step -- it repeats for as long as the thing stays
-  // undone -- so it is the one kind that still needs a ceiling. Countable
-  // alerts do not, and mixing the two jobs into one constant is what put the
-  // ceiling on the rungs.
-  //
-  // Two ceilings, each with its own job. The horizon says a nag for a deadline
-  // still far off is not worth scheduling; the count says the fortieth repeat
-  // of one that is near is not worth a slot.
-  test('a nag is bounded by a count, not just by the horizon', () {
+  // Nothing lands after the deadline any more. A shelf that ships
+  // `NagPolicy.daily` still reads as an obligation everywhere else in the app
+  // -- it drives `isObligation` and `isTimeSensitive` -- but it no longer
+  // makes the planner emit anything, and an overdue item with an empty ladder
+  // is therefore silent.
+  test('an overdue item on a nagging shelf plans nothing', () {
     final plan = NotificationPlanner.plan(
       [
         item(
@@ -157,72 +154,38 @@ void main() {
       budget: 1000,
     );
 
-    final nags =
-        plan.alerts
-            .where((a) => a.reason == AlertReason.nag)
-            .map((a) => a.date)
-            .toList()
-          ..sort();
-
-    // Daily from the day after the deadline, and then it stops. The budget is
-    // raised well above it here so the ceiling under test is the count and not
-    // the fifty slots.
-    expect(nags.first, d('2026-08-15'));
-    expect(nags.length, NotificationPlanner.maxNagsPerItem);
-    expect(
-      nags.last,
-      d('2026-08-15').plusDays(NotificationPlanner.maxNagsPerItem - 1),
-    );
+    expect(plan.alerts, isEmpty);
   });
 
-  // What the app is for. A lead rung lands while the thing can still be
-  // prevented; a nag lands after the fact, on a day the provider is already
-  // sending its own message and the service is already being cut. Ordering a
-  // round by date alone handed the slot to whichever alert was nearest, and a
-  // nag is always nearest -- it starts the day after a deadline that has gone
-  // by, while the rung it displaces belongs to one still weeks out.
-  test('a rung still ahead of its deadline outranks a nag behind one', () {
-    final overdue = item(
-      'overdue',
-      CategoryBook.shipped['UTILITIES'],
-      expiresOn: '2026-08-10',
-      leadDays: const [],
-      nag: NagPolicy.daily,
-    );
-    final coming = item(
-      'coming',
-      CategoryBook.shipped['STREAMING'],
-      expiresOn: '2026-09-20',
-      leadDays: [30, 7],
-      nag: NagPolicy.none,
-    );
-
-    // Two slots: one for each item's first alert, and then one contested
-    // between the overdue item's second nag (tomorrow) and the coming item's
-    // second rung (five weeks out).
+  // The rationing rule that a nag forced. One overdue item on a daily shelf
+  // used to generate sixty near dates and take every slot; the rung belonging
+  // to a deadline still weeks out, and still avoidable, was the thing it took
+  // them from. Round robin is what keeps that from happening again, whatever
+  // future alert kind is dense.
+  test('a crowded item cannot starve the rest of the list', () {
     final plan = NotificationPlanner.plan(
-      [overdue, coming],
+      [
+        item(
+          'busy',
+          CategoryBook.shipped['STREAMING'],
+          expiresOn: '2026-10-20',
+          leadDays: [30, 7],
+        ),
+        item(
+          'quiet',
+          CategoryBook.shipped['STREAMING'],
+          expiresOn: '2026-12-01',
+          leadDays: const [3],
+        ),
+      ],
       CategoryBook.shipped,
       now,
-      budget: 3,
+      budget: 2,
     );
 
-    expect(
-      plan.alerts.map((a) => '${a.itemId}/${a.reason.name}'),
-      containsAll(['overdue/nag', 'coming/lead']),
-      reason: 'round zero still covers both items',
-    );
-    expect(
-      plan.alerts.where((a) => a.reason == AlertReason.lead).length,
-      2,
-      reason: 'the contested third slot goes to the rung, not the second nag',
-    );
+    expect(plan.alerts.map((a) => a.itemId).toSet(), {'busy', 'quiet'});
   });
 
-  // One overdue item nagging daily used to generate sixty near dates. Sorted
-  // by date alone it took every slot and the rest of the list went silent,
-  // with nothing on any screen saying so. Round zero is one alert per item, so
-  // a list of fewer items than the budget can never have an item hear nothing.
   test('every item gets a slot before any item gets a second', () {
     final noisy = item(
       'overdue',
@@ -267,48 +230,6 @@ void main() {
       now,
     );
     expect(plan.alerts, isEmpty);
-  });
-
-  test('daily nag repeats after the deadline', () {
-    final plan = NotificationPlanner.plan(
-      [
-        item(
-          'bill',
-          CategoryBook.shipped['UTILITIES'],
-          expiresOn: '2026-08-18',
-          leadDays: const [],
-          nag: NagPolicy.daily,
-        ),
-      ],
-      CategoryBook.shipped,
-      now,
-      horizonDays: 5,
-    );
-
-    final nags =
-        plan.alerts
-            .where((a) => a.reason == AlertReason.nag)
-            .map((a) => a.date)
-            .toList()
-          ..sort();
-
-    expect(nags, [d('2026-08-19'), d('2026-08-20')]);
-  });
-
-  test('no nag when the policy says none', () {
-    final plan = NotificationPlanner.plan(
-      [
-        item(
-          'nf',
-          CategoryBook.shipped['STREAMING'],
-          expiresOn: '2026-08-18',
-          nag: NagPolicy.none,
-        ),
-      ],
-      CategoryBook.shipped,
-      now,
-    );
-    expect(plan.alerts.any((a) => a.reason == AlertReason.nag), isFalse);
   });
 
   test('verify alert fires once the re-check interval has elapsed', () {
@@ -423,7 +344,7 @@ void main() {
           'i$i',
           CategoryBook.shipped['STREAMING'],
           expiresOn: '2026-09-01',
-          nag: NagPolicy.daily,
+          leadDays: [7, 3],
         ),
     ];
     final plan = NotificationPlanner.plan(many, CategoryBook.shipped, now);
@@ -439,7 +360,7 @@ void main() {
           'i$i',
           CategoryBook.shipped['STREAMING'],
           expiresOn: '2026-09-01',
-          nag: NagPolicy.daily,
+          leadDays: [7, 3],
         ),
     ];
     final plan = NotificationPlanner.plan(many, CategoryBook.shipped, now);
@@ -690,33 +611,6 @@ void main() {
       ], reason: 'the 3-day rung was today and is not re-dated to tomorrow');
     });
 
-    // Unlike a lead rung. "This is still not done" is as true tomorrow as it
-    // was at 08:30 today, so the one that passed slides rather than vanishing
-    // -- otherwise an overdue item goes quiet for the rest of the day it went
-    // overdue on.
-    test('a nag slides to the next day it can still be sent', () {
-      final plan = NotificationPlanner.plan(
-        [
-          item(
-            't',
-            CategoryBook.shipped['STREAMING'],
-            expiresOn: '2026-08-10',
-            leadDays: const [],
-            nag: NagPolicy.daily,
-          ),
-        ],
-        CategoryBook.shipped,
-        LocalDateTime(today, const LocalTime(18, 40)),
-      );
-
-      final nags = plan.alerts
-          .where((a) => a.reason == AlertReason.nag)
-          .map((a) => a.date)
-          .toList();
-      expect(nags.first, d('2026-08-16'));
-      expect(nags, isNot(contains(today)));
-    });
-
     test('an overdue verify slides for the same reason', () {
       final plan = NotificationPlanner.plan(
         [
@@ -863,9 +757,8 @@ void main() {
       );
     });
 
-    // Only the rung. A nag has to be able to say something different each
-    // firing and to stop the moment the thing is handled; a verify prompt runs
-    // on its own interval, which matches no calendar shape.
+    // Only the rung. A verify prompt runs on its own interval, which matches
+    // no calendar shape the platforms can key on.
     test('only a lead rung is marked repeating', () {
       final plan = NotificationPlanner.plan(
         [
@@ -874,7 +767,6 @@ void main() {
             CategoryBook.shipped['UTILITIES'],
             expiresOn: '2026-08-14',
             leadDays: const [],
-            nag: NagPolicy.daily,
             verifyEveryDays: 30,
           ).copyWith(cycle: () => Cycle.monthly),
         ],

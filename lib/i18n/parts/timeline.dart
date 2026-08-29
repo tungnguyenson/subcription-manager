@@ -29,10 +29,6 @@ abstract class TimelineStrings {
   /// The rows the plan itself puts on the column.
   String get timelineSnoozed;
   String get timelineVerify;
-  String get timelineNag;
-
-  /// The collapsed nag run: `Then every day until you mark it as paid`.
-  String timelineNagEvery(int stepDays);
 
   /// `Reminder at 08:30`, and the `· next` that marks the one due first.
   String timelineReminderAt(String time);

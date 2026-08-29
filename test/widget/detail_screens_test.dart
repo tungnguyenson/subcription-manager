@@ -10,6 +10,7 @@ import 'package:subdock/domain/local_date.dart';
 import 'package:subdock/domain/model.dart';
 import 'package:subdock/domain/notification_planner.dart';
 import 'package:subdock/domain/recurrence.dart';
+import 'package:subdock/domain/reminders.dart';
 import 'package:subdock/extract/extraction_review.dart';
 import 'package:subdock/extract/extraction_schema.dart';
 import 'package:subdock/ui/screens/add/plan_grid.dart';
@@ -1194,6 +1195,96 @@ void main() {
       expect(saved, isNotNull);
       expect(saved!.inTrial, isTrue);
       expect(saved!.expiresOn, today);
+    });
+
+    // One rung is the default and a second is opt-in. The rail used to be
+    // single-select with a Custom escape hatch, and the app carried three
+    // different lists of offered leads.
+    group('the reminder rail', () {
+      Future<DraftItem?> saveWith(
+        WidgetTester tester,
+        List<String> taps, {
+        List<int> defaults = const [Reminders.defaultLead],
+      }) async {
+        DraftItem? saved;
+        await showForm(
+          tester,
+          AddItemScreen(
+            catalog: catalog,
+            categories: CategoryBook.shipped,
+            today: today,
+            defaultLeadDays: defaults,
+            onSave: (draft) => saved = draft,
+          ),
+        );
+
+        await tester.tap(find.text('Today'));
+        await tester.pumpAndSettle();
+
+        for (final label in taps) {
+          await tester.ensureVisible(find.text(label));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(label));
+          await tester.pumpAndSettle();
+        }
+
+        await tester.ensureVisible(find.text('Save item'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Save item'));
+        await tester.pumpAndSettle();
+        return saved;
+      }
+
+      testWidgets('a new item starts on the app-wide default', (tester) async {
+        final saved = await saveWith(tester, const [], defaults: [7]);
+        expect(saved?.leadDays, [7]);
+      });
+
+      testWidgets('a second rung can be added', (tester) async {
+        final saved = await saveWith(tester, const ['1 day before']);
+        expect(saved?.leadDays, [3, 1]);
+      });
+
+      // The tap on the third is refused, and nothing already picked moves. An
+      // eviction here would silently drop an answer the user gave two taps
+      // ago, on a rail where every chip looks the same.
+      testWidgets('a third rung does not go on', (tester) async {
+        final saved = await saveWith(tester, const [
+          '1 day before',
+          '7 days before',
+        ]);
+        expect(saved?.leadDays, [3, 1]);
+      });
+
+      testWidgets('one of two can be taken off again', (tester) async {
+        final saved = await saveWith(tester, const [
+          '1 day before',
+          '3 days before',
+        ]);
+        expect(saved?.leadDays, [1]);
+      });
+
+      // An item with no reminder at all is a real state, and the way to reach
+      // it is the switch on the service list, which says what it does.
+      testWidgets('the last rung cannot be taken off', (tester) async {
+        final saved = await saveWith(tester, const ['3 days before']);
+        expect(saved?.leadDays, [3]);
+      });
+
+      testWidgets('no Custom, and no on-the-day', (tester) async {
+        await showForm(
+          tester,
+          AddItemScreen(
+            catalog: catalog,
+            categories: CategoryBook.shipped,
+            today: today,
+          ),
+        );
+
+        expect(find.text('Custom…'), findsNothing);
+        expect(find.text('On the day'), findsNothing);
+        expect(find.text('30 days before'), findsOneWidget);
+      });
     });
 
     // The box the note column waited on. Everything below it -- the SQLite

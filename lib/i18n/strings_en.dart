@@ -539,12 +539,7 @@ class EnStrings implements Strings {
   String get timelineSnoozed => 'You asked to be reminded';
   @override
   String get timelineVerify => 'Check the date is still right';
-  @override
-  String get timelineNag => 'Still not marked as paid';
-  @override
-  String timelineNagEvery(int stepDays) =>
-      'Then ${stepDays == 1 ? 'every day' : 'every $stepDays days'} until you '
-      'mark it as paid';
+
   @override
   String timelineReminderAt(String time) => 'Reminder at $time';
   @override
@@ -951,6 +946,11 @@ class EnStrings implements Strings {
   String get remindersDefaultSchedule => 'Default schedule';
   @override
   String get remindersSchedule => 'Schedule';
+
+  @override
+  String remindersRungCap(int most) =>
+      'Up to $most reminders per item. Every reminder holds one of the '
+      'notifications the phone will keep for this app.';
   @override
   String get remindersTimeOfDay => 'Time of day';
   @override
@@ -1293,8 +1293,7 @@ class EnStrings implements Strings {
   String get notifDueTomorrow => 'Due tomorrow';
   @override
   String notifDueInDays(int days) => 'Due in $days days';
-  @override
-  String get notifOverdue => 'Overdue';
+
   @override
   String get notifVerify => 'Check this date is still right';
   @override

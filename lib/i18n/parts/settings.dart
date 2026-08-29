@@ -106,6 +106,12 @@ abstract class SettingsStrings {
 
   String get remindersDefaultSchedule;
   String get remindersSchedule;
+
+  /// Why the unlit rungs went flat. Said on both ladder editors.
+  ///
+  /// Carries the number rather than spelling it, so the cap and the sentence
+  /// cannot drift apart.
+  String remindersRungCap(int most);
   String get remindersTimeOfDay;
   String get remindersSendAt;
   String get remindersChannels;

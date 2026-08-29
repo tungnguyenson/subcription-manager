@@ -13,11 +13,16 @@ import 'database.dart';
 /// preference nobody changes is a preference that should have been a decision.
 @immutable
 class AppSettings {
-  /// How many days before the date a new item is reminded, by default.
+  /// The ladder a new item starts with.
   ///
-  /// A ladder rather than a single value: the design's Reminders screen offers
-  /// three independent switches, and two of them being on at once is the
-  /// normal case, not a conflict to resolve.
+  /// A list rather than a single value, capped at [Reminders.maxRungs]: one
+  /// rung is the default and a second is opt-in.
+  ///
+  /// This used to be read by nothing. The screen that edits it says the values
+  /// "apply to items added from now on", and they did not: the add form seeded
+  /// its own rail from [Reminders.defaultLead] and `TrackedItem.on` took the
+  /// shelf's column, so the setting was a switch wired to nothing. It is the
+  /// form's starting ladder now.
   final List<int> defaultLeadDays;
 
   /// What time of day every reminder is sent.
@@ -37,19 +42,29 @@ class AppSettings {
   /// a list it does not have.
   final String? defaultSourceId;
 
-  static const List<int> offeredLeads = [7, 3, 0];
+  /// One list for every ladder editor in the app. See [Reminders.offered].
+  static List<int> get offeredLeads => Reminders.offered;
 
   const AppSettings({
-    this.defaultLeadDays = const [3, 0],
+    this.defaultLeadDays = const [Reminders.defaultLead],
     this.remindAt = Reminders.defaultRemindAt,
     this.defaultSourceId,
   });
 
+  /// Turns one rung on or off, within the cap.
+  ///
+  /// Both edges refuse rather than shuffle. Adding past [Reminders.maxRungs]
+  /// is ignored, because evicting a rung the user picked earlier to make room
+  /// for one they just tapped loses an answer without saying so; removing the
+  /// last one is ignored, because a default of "no reminder at all" is a
+  /// setting that turns the app off from a screen that does not say so.
   AppSettings withLead(int lead, bool on) {
     final next = {...defaultLeadDays};
     if (on) {
+      if (next.contains(lead) || next.length >= Reminders.maxRungs) return this;
       next.add(lead);
     } else {
+      if (next.length <= 1) return this;
       next.remove(lead);
     }
     // Sorted furthest-out first, which is the order they fire in.

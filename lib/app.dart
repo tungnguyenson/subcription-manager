@@ -20,6 +20,7 @@ import 'package:subdock/domain/item_actions.dart';
 import 'package:subdock/domain/local_date.dart';
 import 'package:subdock/domain/model.dart';
 import 'package:subdock/domain/notification_planner.dart';
+import 'package:subdock/domain/reminders.dart';
 import 'package:subdock/domain/upcoming_filter.dart';
 import 'package:subdock/data/backup_store.dart';
 import 'package:subdock/data/cloud_store.dart';
@@ -1148,6 +1149,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         onCreateSource: _createSource,
         onOpenLink: _openLink,
         defaultSourceId: _defaultSourceId,
+        defaultLeadDays: _settings.defaultLeadDays,
       ),
     );
   }
@@ -1987,9 +1989,16 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     );
   }
 
+  /// Turns one rung of an item's ladder on or off.
+  ///
+  /// Refuses past [Reminders.maxRungs] here as well as on the screen. The
+  /// screen disables the switch, but this is the write, and a cap enforced
+  /// only where it is drawn is a cap that a restored backup or a second entry
+  /// point walks straight past.
   Future<void> _toggleLead(TrackedItem item, int lead, bool on) async {
     final leads = {...item.leadDays};
     if (on) {
+      if (leads.contains(lead) || leads.length >= Reminders.maxRungs) return;
       leads.add(lead);
     } else {
       leads.remove(lead);

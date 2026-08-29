@@ -13,7 +13,7 @@ import 'package:subdock/i18n.dart';
 /// can show that. [trial] is the state the item is in today, and it is here so
 /// that "free now" and "charged on the 23rd" are read as one run of time
 /// rather than as two cards that happen to sit on the same screen.
-enum TimelineKind { trial, lead, deadline, snoozed, nag, verify }
+enum TimelineKind { trial, lead, deadline, snoozed, verify }
 
 /// One row of "what happens next" for a single item.
 class TimelineStop {
@@ -74,8 +74,6 @@ class ReminderTimeline {
 
   /// How many of this item's own dated alerts the budget pushed out, so the
   /// timeline never quietly shows a shorter future than the one it computed.
-  ///
-  /// Nags are not counted -- see [ReminderTimelinePresenter.of].
   final int droppedForItem;
 
   const ReminderTimeline({
@@ -102,9 +100,9 @@ abstract final class ReminderTimelinePresenter {
   ///
   /// The plan is what is actually pending on the device, which is the only
   /// thing worth drawing. A ladder rebuilt from the item's own lead days looks
-  /// right and is wrong in every way that matters here: it cannot see a snooze,
-  /// it cannot see a nag, it does not know today's 08:30 rung has already
-  /// fired, and it does not know the budget dropped anything.
+  /// right and is wrong in every way that matters here: it cannot see a
+  /// snooze, it does not know today's 08:30 rung has already fired, and it
+  /// does not know the budget dropped anything.
   static ReminderTimeline of({
     required TrackedItem item,
     required Category category,
@@ -114,25 +112,13 @@ abstract final class ReminderTimelinePresenter {
   }) {
     final mine = alerts.where((a) => a.itemId == item.id).toList();
 
-    // Dropped nags are not a loss worth reporting, and counting them was
-    // alarming about nothing. A daily nag enumerates one alert per day to the
-    // 60-day horizon, so a single overdue item overruns the budget on its own
-    // and the footnote read "10 further reminders did not fit" directly under
-    // a row promising the nag every day. Both are true: the planner re-runs as
-    // the nearer alerts pass and hands the later nags back, so the cadence is
-    // kept even though today's plan cannot hold all of it.
-    //
-    // A dropped lead, snooze or verify is the opposite. Each names one day the
-    // user would otherwise expect to hear from the app on, and there is no
-    // second chance to deliver it.
-    final myDropped = dropped
-        .where((a) => a.itemId == item.id && a.reason != AlertReason.nag)
-        .length;
+    // Every alert this item generates now names one day the user would
+    // otherwise expect to hear from the app on, and there is no second chance
+    // to deliver it, so all of them count. This used to exclude nags, which
+    // were the one kind the planner handed back on its next run.
+    final myDropped = dropped.where((a) => a.itemId == item.id).length;
 
-    // Nags included here, unlike [myDropped]. The question this one answers is
-    // why *nothing at all* is scheduled, and a nag that did not fit is as much
-    // a reason as a lead rung that did not.
-    final crowdedOut = dropped.any((a) => a.itemId == item.id);
+    final crowdedOut = myDropped > 0;
 
     final stops = <TimelineStop>[
       ..._trialStop(item, today),
@@ -248,46 +234,27 @@ abstract final class ReminderTimelinePresenter {
     ];
   }
 
-  /// The planned alerts, with the nag run collapsed to its first firing.
+  /// The planned alerts, one stop each.
   ///
-  /// A daily nag enumerates one alert per day out to the 60-day horizon. Drawn
-  /// literally that is fifty-odd identical rows saying the same sentence, and
-  /// they would bury the three rows the user came here to read. The repeat is
-  /// a rule, so it is stated as one.
-  static List<TimelineStop> _alertStops(List<PlannedAlert> mine) {
-    final nags = mine.where((a) => a.reason == AlertReason.nag).toList()
-      ..sort((a, b) => a.date.compareTo(b.date));
-
-    return [
-      for (final alert in mine)
-        if (alert.reason != AlertReason.nag)
-          TimelineStop(
-            date: alert.date,
-            time: alert.time,
-            kind: _kindOf(alert.reason),
-            label: _labelOf(alert),
-          ),
-      if (nags.isNotEmpty)
-        TimelineStop(
-          date: nags.first.date,
-          time: nags.first.time,
-          kind: TimelineKind.nag,
-          label: nags.length == 1 ? S.t.timelineNag : _nagLabel(nags),
-        ),
-    ];
-  }
-
-  /// `Then every day until you mark it as paid`, with the step read off the
-  /// gap between the first two rather than from the policy enum, so the row
-  /// can never claim a cadence the plan is not actually holding.
-  static String _nagLabel(List<PlannedAlert> nags) =>
-      S.t.timelineNagEvery(nags.first.date.daysUntil(nags[1].date));
+  /// This used to collapse a run of nags into a single "every day" row,
+  /// because a daily nag enumerated one alert per day out to a sixty-day
+  /// horizon and drawing them straight buried the three rows worth reading
+  /// under fifty identical ones. Nags are gone -- see [AlertReason] -- and a
+  /// ladder is capped at two rungs, so there is nothing left to collapse.
+  static List<TimelineStop> _alertStops(List<PlannedAlert> mine) => [
+    for (final alert in mine)
+      TimelineStop(
+        date: alert.date,
+        time: alert.time,
+        kind: _kindOf(alert.reason),
+        label: _labelOf(alert),
+      ),
+  ];
 
   static TimelineKind _kindOf(AlertReason reason) => switch (reason) {
     AlertReason.lead => TimelineKind.lead,
     AlertReason.snoozed => TimelineKind.snoozed,
     AlertReason.verify => TimelineKind.verify,
-    AlertReason.nag => TimelineKind.nag,
   };
 
   static String _labelOf(PlannedAlert alert) => switch (alert.reason) {
@@ -296,7 +263,6 @@ abstract final class ReminderTimelinePresenter {
     // a button that said "remind me again", and the phrasing is the receipt.
     AlertReason.snoozed => S.t.timelineSnoozed,
     AlertReason.verify => S.t.timelineVerify,
-    AlertReason.nag => S.t.timelineNag,
   };
 
   /// Alerts before the marker on a shared date: an 08:30 reminder on the due
