@@ -54,6 +54,58 @@ void main() {
       expect(month.items.map((i) => i.name), ['Netflix']);
     });
 
+    // The bundled rate goes stale 30 days after it was compiled in, and from
+    // that day every month holding a foreign charge used to throw here, taking
+    // the whole screen with it.
+    group('a charge the app has no rate for', () {
+      final afterRateExpired = d('2026-11-09');
+
+      MoneyView staleMonth(List<TrackedItem> items) => MoneyPresenter.build(
+        categories: CategoryBook.shipped,
+        items: items,
+        today: afterRateExpired,
+        span: MoneySpan.month,
+      );
+
+      test('stays in its own currency once the rate is stale', () {
+        final month = staleMonth([
+          item(
+            'Claude Pro',
+            expiresOn: '2026-11-20',
+            amountMinor: 2000,
+            currency: 'USD',
+          ),
+        ]);
+
+        expect(month.items.single.total, Money(2000, 'USD'));
+        expect(month.items.single.foreign, isNull);
+        expect(month.total.unconvertedCount, 1);
+      });
+
+      test('stays in its own currency when no rate ever covered it', () {
+        final month = view([
+          item('Coupang', amountMinor: 15000, currency: 'KRW'),
+        ], MoneySpan.month);
+
+        expect(month.items.single.total, Money(15000, 'KRW'));
+        expect(month.items.single.foreign, isNull);
+      });
+
+      test('sorts after every row that was stated in the base', () {
+        final month = staleMonth([
+          item(
+            'Coupang',
+            expiresOn: '2026-11-20',
+            amountMinor: 99000000,
+            currency: 'KRW',
+          ),
+          item('Netflix', expiresOn: '2026-11-20', amountMinor: 260000),
+        ]);
+
+        expect(month.items.map((i) => i.name), ['Netflix', 'Coupang']);
+      });
+    });
+
     test('the breakdown is biggest first', () {
       final month = view([
         item('Netflix', amountMinor: 260000),
