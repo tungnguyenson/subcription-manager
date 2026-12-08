@@ -83,6 +83,10 @@ flutter test tool/shots/capture.dart --update-goldens      # chụp lại 9 màn
                                                            # 390x844 vào tool/shots/out/
                                                            # để so với design/handoff
 
+scripts/build-and-install.sh [device-id]                  # build release rồi cài đè lên
+                                                           # iPhone hoặc Android thật,
+                                                           # không bao giờ gỡ app nên
+                                                           # không mất dữ liệu
 flutter build apk --debug && flutter install -d <device-id>   # cài lên máy Android
 adb devices                                                # máy báo "unauthorized" thì
                                                            # phải bấm Allow trên điện thoại

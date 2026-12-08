@@ -223,6 +223,11 @@ flutter install -d <device-id>       # cài bản vừa build
 > App này không có tài khoản và không có máy chủ, nên mọi thứ người dùng đã gõ vào
 > nằm hết trong tệp đó và không lấy lại được từ đâu cả.
 >
+> Đường an toàn là `scripts/build-and-install.sh [device-id]`: nó build bản release
+> rồi cài đè (`devicectl` trên iPhone, `adb install -r` trên Android), không bao giờ
+> gỡ app. Máy từ chối cài đè vì khác chữ ký thì script dừng lại và báo, chứ không
+> gỡ app để cài lại.
+>
 > Đây là chuyện đã xảy ra thật, trên máy thật, và mất hết dữ liệu.
 >
 > Cài lên **máy đang dùng hàng ngày** thì xuất dữ liệu ra trước (Settings › Backup ›
