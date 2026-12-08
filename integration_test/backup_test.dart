@@ -508,7 +508,7 @@ void main() {
     files.toPick = '{"hello": "world"}';
     await tapFileRow(tester, 'Restore from a file');
 
-    expect(find.textContaining('not a Subdock backup'), findsOneWidget);
+    expect(find.textContaining('not a SubShield backup'), findsOneWidget);
     expect(find.text('Replace everything'), findsNothing);
     expect((await db.selectAll().get()).length, 2);
   });

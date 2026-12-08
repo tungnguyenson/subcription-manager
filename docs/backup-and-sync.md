@@ -203,7 +203,8 @@ Cách gỡ là ghi một tệp vào **iCloud Drive container của chính app**,
 
 Đã làm:
 
-- `ios/Runner/Runner.entitlements` khai container `iCloud.space.subdock.subdock`, và
+- `ios/Runner/Runner.entitlements` khai container `iCloud.space.subdock.subdock` (vẫn mang
+  tên cũ dù bundle id đã thành `space.subshield.app`, xem bẫy 63 trong CLAUDE.md), và
   `CODE_SIGN_ENTITLEMENTS` được thêm vào cả ba cấu hình của target Runner.
 - Gói `icloud_storage_plus`, bọc sau `lib/platform/cloud_backup.dart` để đổi được về
   sau. Lớp bọc đó đã trả công một lần: gói đầu tiên dùng là `icloud_storage`, và thay
@@ -322,7 +323,10 @@ hàng Google Drive không hiện ra, và app chạy y như trước.
    app đã phát hành và ai cũng đọc ra được. Thứ phải giữ kín là **client secret** đứng
    cạnh nó trong Console, chuỗi bắt đầu bằng `GOCSPX`. App này không dùng tới nó và nó
    không được phép xuất hiện ở đâu trong repo.
-4. Tạo một **OAuth client kiểu Android** cho mỗi dấu vân tay SHA-1, và phải đủ ba:
+4. Tạo một **OAuth client kiểu Android** cho mỗi dấu vân tay SHA-1, với package name
+   `space.subshield.app`. Client nào còn khai `space.subdock.subdock` thì không dùng được
+   nữa: package name đã đổi ngày 08/12/2026, và đăng nhập khớp theo cả package lẫn dấu vân
+   tay. Phải đủ ba dấu vân tay:
    - keystore debug của từng máy dev,
    - khoá dùng để đóng gói bản phát hành,
    - **khoá do Google Play tạo ra** (Play App Signing).

@@ -245,7 +245,7 @@ void main() {
     test('is dated on the user\'s own calendar', () {
       expect(
         CsvExport.fileNameFor(DateTime(2026, 8, 27, 14, 8)),
-        'subdock-2026-08-27-1408.csv',
+        'subshield-2026-08-27-1408.csv',
       );
     });
   });

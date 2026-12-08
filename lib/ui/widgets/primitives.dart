@@ -726,6 +726,14 @@ class ChoiceChipPill extends StatelessWidget {
   /// outranks the word, and the word is what the chip is for.
   final int? count;
 
+  /// Whether this chip can still be picked.
+  ///
+  /// Separate from a null [onTap], which produces a chip that looks live and
+  /// does nothing -- the worst of the three states, because the user reads a
+  /// dead tap as the app having missed it and taps again. A rail with a cap on
+  /// how many may be lit needs the refusal to be visible before it is hit.
+  final bool enabled;
+
   const ChoiceChipPill(
     this.label, {
     super.key,
@@ -734,6 +742,7 @@ class ChoiceChipPill extends StatelessWidget {
     this.onField = false,
     this.icon,
     this.count,
+    this.enabled = true,
   });
 
   @override
@@ -751,68 +760,71 @@ class ChoiceChipPill extends StatelessWidget {
         ),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Material(
-        color: const Color(0x00000000),
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: 12,
-              // 44px minimum on a chip the thumb has to hit. The design's own
-              // padding gives 32px, which is under the platform minimum on
-              // both iOS and Android; the extra goes into the touch target,
-              // not the drawn box, because the row of chips has to keep the
-              // proportions the mock-up gives it.
-              vertical: 9,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (icon != null) ...[
-                  IconTheme(
-                    data: IconThemeData(
-                      size: 16,
-                      color: selected
-                          ? SubdockColors.onAccent
-                          : SubdockColors.inkSecondary,
+      child: Opacity(
+        opacity: enabled ? 1 : .38,
+        child: Material(
+          color: const Color(0x00000000),
+          child: InkWell(
+            onTap: enabled ? onTap : null,
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: 12,
+                // 44px minimum on a chip the thumb has to hit. The design's own
+                // padding gives 32px, which is under the platform minimum on
+                // both iOS and Android; the extra goes into the touch target,
+                // not the drawn box, because the row of chips has to keep the
+                // proportions the mock-up gives it.
+                vertical: 9,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    IconTheme(
+                      data: IconThemeData(
+                        size: 16,
+                        color: selected
+                            ? SubdockColors.onAccent
+                            : SubdockColors.inkSecondary,
+                      ),
+                      child: icon!,
                     ),
-                    child: icon!,
-                  ),
-                  const SizedBox(width: 6),
-                ],
-                Flexible(
-                  child: Builder(
-                    builder: (context) {
-                      final style = selected
-                          ? SubdockText.chipSelected
-                          : SubdockText.chip;
-                      return Text.rich(
-                        TextSpan(
-                          text: label,
-                          children: [
-                            if (count != null)
-                              TextSpan(
-                                text: '  $count',
-                                style: style.copyWith(
-                                  // Multiplied, not set: the unselected label
-                                  // is already a partly transparent ink, and
-                                  // setting .6 on it would come out brighter
-                                  // than the word it is meant to sit behind.
-                                  color: style.color?.withValues(
-                                    alpha: (style.color?.a ?? 1) * 0.6,
+                    const SizedBox(width: 6),
+                  ],
+                  Flexible(
+                    child: Builder(
+                      builder: (context) {
+                        final style = selected
+                            ? SubdockText.chipSelected
+                            : SubdockText.chip;
+                        return Text.rich(
+                          TextSpan(
+                            text: label,
+                            children: [
+                              if (count != null)
+                                TextSpan(
+                                  text: '  $count',
+                                  style: style.copyWith(
+                                    // Multiplied, not set: the unselected label
+                                    // is already a partly transparent ink, and
+                                    // setting .6 on it would come out brighter
+                                    // than the word it is meant to sit behind.
+                                    color: style.color?.withValues(
+                                      alpha: (style.color?.a ?? 1) * 0.6,
+                                    ),
                                   ),
                                 ),
-                              ),
-                          ],
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: style,
-                      );
-                    },
+                            ],
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: style,
+                        );
+                      },
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

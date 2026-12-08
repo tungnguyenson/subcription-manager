@@ -8,7 +8,7 @@ Số liệu trong tài liệu lấy từ đúng máy đang phát triển: Flutte
 
 Vài từ dùng xuyên suốt, giải thích trước một lần:
 
-- **Bundle ID**: chuỗi định danh app trên iOS. Của app này là `space.subdock.subdock`.
+- **Bundle ID**: chuỗi định danh app trên iOS. Của app này là `space.subshield.app`.
 - **Ký (code signing)**: Apple bắt mọi app phải được ký bằng danh tính nhà phát triển thì iPhone mới chịu chạy. Máy ảo thì không cần.
 - **Team**: tài khoản nhà phát triển dùng để ký. Tài khoản Apple thường cũng làm được, gọi là Personal Team, nhưng bị hạn chế, xem mục cuối.
 - **Deployment target**: phiên bản iOS thấp nhất app chạy được. Ở đây là **iOS 15.0**.
@@ -128,8 +128,8 @@ trước đã dựng, cấp quyền, rồi chạy; lần cài đè của test gi
 
 ```bash
 adb install -r build/app/outputs/flutter-apk/app-debug.apk
-adb shell pm grant space.subdock.subdock android.permission.POST_NOTIFICATIONS
-adb shell appops set space.subdock.subdock SCHEDULE_EXACT_ALARM allow
+adb shell pm grant space.subshield.app android.permission.POST_NOTIFICATIONS
+adb shell appops set space.subshield.app SCHEDULE_EXACT_ALARM allow
 flutter test integration_test/<file>.dart -d <android-device-id>
 ```
 
@@ -154,7 +154,7 @@ Tầng dưới chạy đúng `openDatabase()` của app trên tệp thật trong
 Lấy lại lược đồ từ một máy đang cài bản cũ:
 
 ```bash
-sqlite3 "$(xcrun simctl get_app_container booted space.subdock.subdock data)/Library/Application Support/subdock.sqlite" .schema
+sqlite3 "$(xcrun simctl get_app_container booted space.subshield.app data)/Library/Application Support/subdock.sqlite" .schema
 ```
 
 Sửa migration xong mà app vẫn lỗi như cũ thì gần như chắc chắn là do nạp lại nóng. Migration chỉ chạy đúng một lần, lúc `main()` mở cơ sở dữ liệu. Phím `r` không chạy lại `main()`, nên bản vá không có tác dụng gì lên kết nối đang mở. Phải `R` hoặc `q` rồi `flutter run` lại.
@@ -196,7 +196,7 @@ Trong Xcode:
 3. Tick **Automatically manage signing**.
 4. Ở **Team**, chọn tài khoản Apple của bạn. Chưa có thì bấm **Add an Account** và đăng nhập bằng Apple ID thường.
 
-Nếu Xcode báo trùng Bundle ID với app của người khác, đổi nó thành một chuỗi riêng, ví dụ `space.subdock.subdock.tungns`. Sau đó khớp lại trong `ios/Runner.xcodeproj/project.pbxproj` để lần build sau bằng dòng lệnh không bị lệch.
+Nếu Xcode báo trùng Bundle ID với app của người khác, đổi nó thành một chuỗi riêng, ví dụ `space.subshield.app.tungns`. Sau đó khớp lại trong `ios/Runner.xcodeproj/project.pbxproj` để lần build sau bằng dòng lệnh không bị lệch.
 
 Mở Runner.xcworkspace, không phải Runner.xcodeproj. Xcodeproj thiếu phần gói phụ thuộc.
 
@@ -222,6 +222,11 @@ flutter install -d <device-id>       # cài bản vừa build
 > trước. iOS gỡ app là xoá luôn container của app, tức là mất `subdock.sqlite`.
 > App này không có tài khoản và không có máy chủ, nên mọi thứ người dùng đã gõ vào
 > nằm hết trong tệp đó và không lấy lại được từ đâu cả.
+>
+> Đường an toàn là `scripts/build-and-install.sh [device-id]`: nó build bản release
+> rồi cài đè (`devicectl` trên iPhone, `adb install -r` trên Android), không bao giờ
+> gỡ app. Máy từ chối cài đè vì khác chữ ký thì script dừng lại và báo, chứ không
+> gỡ app để cài lại.
 >
 > Đây là chuyện đã xảy ra thật, trên máy thật, và mất hết dữ liệu.
 >
@@ -250,15 +255,15 @@ xcrun devicectl device install app --device <device-id> build/ios/iphoneos/Runne
 ```
 
 Rồi mở khoá máy và tự bấm vào app. Muốn mở bằng lệnh thì `xcrun devicectl device process
-launch --device <device-id> space.subdock.subdock`, nhưng nó chỉ chạy khi máy đã mở khoá.
+launch --device <device-id> space.subshield.app`, nhưng nó chỉ chạy khi máy đã mở khoá.
 
 ## 4. Nạp dữ liệu mẫu để xem giao diện
 
 App mới cài thì trống, và màn hình đầu tiên là phần giới thiệu. Muốn xem danh sách với nội dung thật mà không phải gõ tay, ghi thẳng vào cơ sở dữ liệu của máy ảo:
 
 ```bash
-DB=$(xcrun simctl get_app_container booted space.subdock.subdock data)/Library/Application\ Support/subdock.sqlite
-xcrun simctl terminate booted space.subdock.subdock
+DB=$(xcrun simctl get_app_container booted space.subshield.app data)/Library/Application\ Support/subdock.sqlite
+xcrun simctl terminate booted space.subshield.app
 sqlite3 "$DB" "INSERT OR REPLACE INTO itemRow
  (id, name, kind, categoryId, expiresOn, actByOffsetDays, anchorDate, cycle,
   amountMinor, currency, leadDays, remindAt, nagAfterDue, dateSource, state,
@@ -266,7 +271,7 @@ sqlite3 "$DB" "INSERT OR REPLACE INTO itemRow
  VALUES ('netflix','Netflix Premium','RECURRING','entertainment','2026-08-21',
   0,'2026-08-21','MONTHLY',260000,'VND','3','08:30','NONE','USER_ESTIMATED',
   'ACTIVE',1755000000);"
-xcrun simctl launch booted space.subdock.subdock
+xcrun simctl launch booted space.subshield.app
 ```
 
 Phải liệt kê tên cột. Bản trước của tài liệu này dùng `INSERT ... VALUES` không tên cột, và khi lược đồ đổi từ v1 sang v2 nó **không báo lỗi**: v2 bỏ một cột rồi thêm một cột khác, tổng vẫn 23, nên SQLite nhận đủ số giá trị và nhét lệch hết đi một nấc. Kết quả là `expiresOn` thành `'entertainment'` còn `repeatCount` thành `'MONTHLY'`. Một câu lệnh chạy xong không kêu ca gì mà dữ liệu thì sai.
@@ -377,7 +382,7 @@ flutter logs -d <device-id>
 
 Chưa tới lúc, nhưng ghi lại để khỏi quên:
 
-- [ ] Đổi Bundle ID sang chuỗi cuối cùng, hiện là `space.subdock.subdock`
+- [x] Đổi Bundle ID sang chuỗi cuối cùng: `space.subshield.app` (08/12/2026). Container iCloud cố ý giữ id cũ, xem bẫy 63 trong CLAUDE.md
 - [ ] Thay biểu tượng app, hiện vẫn là biểu tượng mặc định của Flutter
 - [ ] Bật entitlement Time Sensitive, mục 5.3
 - [ ] Kiểm tra trên máy thấp nhất còn hỗ trợ, iOS 15

@@ -108,7 +108,7 @@ abstract class FormStrings {
 
   // ---- the permission sheet ----
 
-  String get addedToSubdock;
+  String get addedToApp;
   String get turnOnReminders;
   String get notNow;
   String get onlyDueDateReminders;

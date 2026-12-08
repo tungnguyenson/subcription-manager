@@ -1,4 +1,4 @@
-package space.subdock.subdock
+package space.subshield.app
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:subdock/domain/category_book.dart';
 import 'package:subdock/domain/fx.dart';
 import 'package:subdock/domain/local_date.dart';
 import 'package:subdock/domain/model.dart';
@@ -499,6 +500,86 @@ void main() {
       expect(find.text('842,000 ₫'), findsOneWidget);
     });
 
+    // The tilde says a rate was applied. No rate was, so the figure is exact
+    // and is printed in the currency it was entered in.
+    testWidgets('a row with no rate shows its own currency, without a tilde', (
+      tester,
+    ) async {
+      await show(
+        tester,
+        MoneyScreen(
+          view: view(
+            Fx.total(
+              [Money.usd(20)],
+              rate: Fx.bundledUsdVnd,
+              today: LocalDate.parse('2026-12-01'),
+            ),
+            items: [ItemSpend(name: 'Claude Pro', total: Money.usd(20))],
+          ),
+        ),
+      );
+
+      expect(find.text(r'$20.00'), findsOneWidget);
+      expect(find.text(r'≈ $20.00'), findsNothing);
+    });
+
+    // A rate going out of date is an ordinary day for this app, not a fault:
+    // the bundled one expires 30 days after each release. Whatever the rate,
+    // the base or the month, the screen has to open.
+    testWidgets('no rate, stale or missing, can take the screen down', (
+      tester,
+    ) async {
+      addTearDown(() => Fx.publishBase(Fx.defaultBase));
+
+      TrackedItem charge(String currency, int minor) => TrackedItem(
+        id: currency,
+        name: currency,
+        categoryId: 'STREAMING',
+        expiresOn: d('2026-11-20'),
+        anchorDate: d('2026-01-20'),
+        cycle: Cycle.monthly,
+        amountMinor: minor,
+        currency: currency,
+      );
+
+      final vnd = charge('VND', 260000);
+      final usd = charge('USD', 2000);
+      final krw = charge('KRW', 15000);
+      final spans = <(MoneySpan, int?)>[
+        (MoneySpan.year, null),
+        for (var month = 1; month <= 12; month++) (MoneySpan.month, month),
+      ];
+
+      for (final base in const ['VND', 'USD', 'KRW']) {
+        Fx.publishBase(base);
+        for (final day in const ['2026-08-20', '2026-11-09']) {
+          for (final items in [
+            [vnd, usd, krw],
+            [vnd],
+            [usd],
+            [krw],
+          ]) {
+            for (final (span, month) in spans) {
+              await show(
+                tester,
+                MoneyScreen(
+                  view: MoneyPresenter.build(
+                    items: items,
+                    categories: CategoryBook.shipped,
+                    today: d(day),
+                    span: span,
+                    month: month,
+                  ),
+                ),
+              );
+              expect(tester.takeException(), isNull);
+              expect(find.byType(MoneyScreen), findsOneWidget);
+            }
+          }
+        }
+      }
+    });
+
     // Six zeroed columns claim "you spent nothing"; no chart at all says "no
     // record yet", which is the truth about a list with nothing in the year.
     testWidgets('the chart is absent when the year holds nothing', (
@@ -620,9 +701,9 @@ void main() {
       expect(find.text('VND'), findsOneWidget);
       expect(find.text('English'), findsOneWidget);
       expect(find.text('Not yet'), findsOneWidget);
-      // Four destinations, currency, language, the one backup channel that
+      // Five destinations, currency, language, the one backup channel that
       // exists without a cloud behind it, and About at the very bottom.
-      expect(find.text('›'), findsNWidgets(8));
+      expect(find.text('›'), findsNWidgets(9));
 
       await tester.tap(find.text('VND'));
       await tester.tap(find.text('English'));

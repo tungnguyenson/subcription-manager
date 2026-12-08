@@ -109,13 +109,13 @@ void main() {
         onIos
             ? 'SETUP warning: not authorised. Counts of zero below mean the '
                   'pending list needs it; anything else means it does not. '
-                  'Open Subdock on this device and allow notifications to be '
+                  'Open SubShield on this device and allow notifications to be '
                   'sure of the ceiling.'
             : 'SETUP warning: not authorised. This run has installed the app, '
                   'so it can be granted without a tap, then run again:\n'
-                  '  adb shell pm grant space.subdock.subdock '
+                  '  adb shell pm grant space.subshield.app '
                   'android.permission.POST_NOTIFICATIONS\n'
-                  '  adb shell appops set space.subdock.subdock '
+                  '  adb shell appops set space.subshield.app '
                   'SCHEDULE_EXACT_ALARM allow',
       );
     }

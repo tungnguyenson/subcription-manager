@@ -77,6 +77,14 @@ class AddItemScreen extends StatefulWidget {
   /// hidden assumption.
   final String? defaultSourceId;
 
+  /// The ladder a new item starts on, from the app-wide reminder settings.
+  ///
+  /// Passed in rather than read from [Reminders.defaultLead], which is what
+  /// this did: the Settings screen edits an app-wide default and nothing read
+  /// it, so a user who set "7 days" there still got three on every item they
+  /// added. Ignored on the edit form, which does not show the ladder.
+  final List<int> defaultLeadDays;
+
   const AddItemScreen({
     super.key,
     required this.catalog,
@@ -91,6 +99,7 @@ class AddItemScreen extends StatefulWidget {
     this.onCreateSource,
     this.onOpenLink,
     this.defaultSourceId,
+    this.defaultLeadDays = const [Reminders.defaultLead],
   });
 
   @override
@@ -124,7 +133,14 @@ class _AddItemScreenState extends State<AddItemScreen> {
   /// someone who told onboarding they pay in dollars should not have to change
   /// the chip on every item they add.
   String _currency = Fx.base;
-  int _lead = Reminders.defaultLead;
+
+  /// The rungs the new item will start with, at most [Reminders.maxRungs].
+  ///
+  /// A set rather than the single int this used to be. There were three lists
+  /// of offered leads in the app and this form held one value, so a ladder set
+  /// here could hold one rung and a ladder set on the item's own screen could
+  /// hold five. One list and one cap now, in all three places.
+  Set<int> _leads = {Reminders.defaultLead};
 
   /// Which of the two steps a *new* item is on. An edit never sees step one:
   /// the item already has a name, and offering to replace it with a catalogue
@@ -230,6 +246,9 @@ class _AddItemScreenState extends State<AddItemScreen> {
   void _seed(DraftItem? initial) {
     if (initial == null) {
       _sourceId = widget.defaultSourceId;
+      if (widget.defaultLeadDays.isNotEmpty) {
+        _leads = widget.defaultLeadDays.take(Reminders.maxRungs).toSet();
+      }
       return;
     }
 
@@ -254,9 +273,9 @@ class _AddItemScreenState extends State<AddItemScreen> {
       _every.text = '$count';
       _everyUnit = field;
     }
-    _lead = initial.leadDays.isEmpty
-        ? Reminders.defaultLead
-        : initial.leadDays.first;
+    _leads = initial.leadDays.isEmpty
+        ? {Reminders.defaultLead}
+        : initial.leadDays.toSet();
 
     final minor = initial.amountMinor;
     if (minor != null) {
@@ -530,11 +549,10 @@ class _AddItemScreenState extends State<AddItemScreen> {
                     onCreate: widget.onCreateSource,
                   ),
                 ),
-                // Editing does not show the reminder ladder. An item can hold
-                // several leads and this rail holds one, so offering it here
-                // would silently flatten "14, 7, 3, 1, 0 days before" down to
-                // whichever chip happened to be lit. The item's own screen has a
-                // reminders editor that can say all of them.
+                // Editing does not show the reminder ladder. The item's own
+                // reminders screen names the date each rung lands on, which
+                // this rail cannot, and an item being edited already has a
+                // ladder the user may have tuned there.
                 if (!_isEdit) ...[
                   const SizedBox(height: SubdockSpacing.formBlock),
                   Field(
@@ -557,7 +575,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
                     due: _dueDate,
                     amount: _parsedAmount,
                     trial: _inTrial,
-                    leadDays: _lead,
+                    leadDays: _firstToFire,
                   ),
                 ),
               ],
@@ -1470,22 +1488,46 @@ class _AddItemScreenState extends State<AddItemScreen> {
     if (text != _amount.text) _amount.text = text;
   }
 
+  /// The rung that fires first, which is the furthest out.
+  ///
+  /// The summary block names one date, and this is the one worth naming: the
+  /// question it answers is whether the warning arrives in time, and that is
+  /// settled by the earliest of them.
+  int get _firstToFire =>
+      _leads.isEmpty ? 0 : _leads.reduce((a, b) => a > b ? a : b);
+
+  /// Toggles a rung, refusing a third.
+  ///
+  /// Refuses rather than evicting the oldest. Evicting would mean a tap on an
+  /// unlit chip silently unlights a lit one somewhere else on the rail, and
+  /// the user reads that as the app having lost their first choice. The
+  /// unpicked chips go flat instead, so the cap is visible before it is hit.
+  ///
+  /// The last rung cannot be turned off here. An item with an empty ladder is
+  /// a real state, but the way to reach it is the switch on the service list,
+  /// which says what it does; a form that quietly saves a reminderless item
+  /// does not.
+  void _toggleLead(int lead) {
+    setState(() {
+      if (_leads.contains(lead)) {
+        if (_leads.length > 1) _leads.remove(lead);
+      } else if (_leads.length < Reminders.maxRungs) {
+        _leads = {..._leads, lead};
+      }
+    });
+  }
+
   Widget _leadRail() {
+    final full = _leads.length >= Reminders.maxRungs;
     return ChipRail(
       children: [
         for (final lead in Reminders.offered)
           ChoiceChipPill(
             ItemPresenter.leadLabel(lead),
-            selected: _lead == lead,
-            onTap: () => setState(() => _lead = lead),
+            selected: _leads.contains(lead),
+            enabled: !full || _leads.contains(lead),
+            onTap: () => _toggleLead(lead),
           ),
-        ChoiceChipPill(
-          Reminders.offered.contains(_lead)
-              ? S.t.customEllipsis
-              : ItemPresenter.leadLabel(_lead),
-          selected: !Reminders.offered.contains(_lead),
-          onTap: _pickLead,
-        ),
       ],
     );
   }
@@ -1592,19 +1634,6 @@ class _AddItemScreenState extends State<AddItemScreen> {
     _count.text = '$_repeatCount';
   }
 
-  Future<void> _pickLead() async {
-    final picked = await chooseOption<int>(
-      context,
-      title: S.t.fieldRemindMe,
-      options: [
-        for (final lead in const [0, 1, 2, 3, 5, 7, 14, 30, 60])
-          (lead, ItemPresenter.leadLabel(lead)),
-      ],
-      selected: _lead,
-    );
-    if (picked != null && mounted) setState(() => _lead = picked);
-  }
-
   /// Hands the form's answers back to the caller.
   ///
   /// The spec also asks for a save with no date at all — the item joins the
@@ -1631,7 +1660,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
         currency: amount == null ? null : _currency,
         // The ladder the item arrived with, untouched: the edit form does not
         // show it, so it has nothing to say about it.
-        leadDays: initial?.leadDays ?? [_lead],
+        leadDays: initial?.leadDays ?? (_leads.toList()..sort((a, b) => b - a)),
         matched: _matched,
         inTrial: _inTrial,
         paymentSourceId: _sourceId,

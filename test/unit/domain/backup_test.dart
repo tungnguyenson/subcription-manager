@@ -218,7 +218,7 @@ void main() {
           isA<BackupFormatException>().having(
             (e) => e.message,
             'message',
-            contains('not a Subdock backup'),
+            contains('not a SubShield backup'),
           ),
         ),
       );
@@ -272,7 +272,7 @@ void main() {
       expect(item.inTrial, isFalse);
       expect(item.paused, isFalse);
       expect(item.yearlyChoice, YearlyChoice.undecided);
-      expect(out.defaultLeadDays, const [3, 0]);
+      expect(out.defaultLeadDays, const [3]);
       expect(out.remindAt, const LocalTime(8, 30));
       expect(out.defaultSourceId, isNull);
     });

@@ -453,7 +453,7 @@ void main() {
     test('is dated on the user\'s own calendar', () {
       expect(
         BackupStore.fileNameFor(DateTime(2026, 8, 25, 1, 5)),
-        'subdock-2026-08-25-0105.json',
+        'subshield-2026-08-25-0105.json',
       );
     });
   });

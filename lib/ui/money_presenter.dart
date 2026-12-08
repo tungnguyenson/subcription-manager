@@ -301,26 +301,29 @@ abstract final class MoneyPresenter {
         () {
           final item = byId[entry.key]!;
           final times = entry.value;
-          final money = item.money!;
+          final exact = Money(item.money!.minor * times, item.money!.currency);
+          // Null when no usable rate covers the currency: a stale bundled
+          // rate, or a currency the app never had one for. The row then keeps
+          // the amount as entered, and the card's unconverted line says it
+          // is missing from the total.
+          final inBase = Fx.total(
+            [exact],
+            rate: Fx.bundledUsdVnd,
+            today: today,
+          ).approximateBase;
           return ItemSpend(
             // A charge that lands more than once in the month says so.
             // Netflix at four times the price with no explanation reads as
             // a mistake in the app.
             name: times == 1 ? item.name : S.t.timesInMonth(item.name, times),
-            total: Fx.total(
-              [Money(money.minor * times, money.currency)],
-              rate: Fx.bundledUsdVnd,
-              today: today,
-            ).approximateBase!,
+            total: inBase ?? exact,
             // The exact foreign figure is kept beside the converted one,
             // because it is the part that is actually true. "Foreign" is
             // relative to the base the user picked, not to the dong.
-            foreign: money.currency == Fx.base
-                ? null
-                : Money(money.minor * times, money.currency),
+            foreign: inBase == null || exact.currency == Fx.base ? null : exact,
           );
         }(),
-    ]..sort((a, b) => b.total.minor.compareTo(a.total.minor));
+    ]..sort(_biggestFirst);
 
     final total = Fx.total(
       [for (final item in counted) item.money!],
@@ -352,6 +355,16 @@ abstract final class MoneyPresenter {
       bars: _bars(charges: charges, today: today, showing: showing),
       trials: trials,
     );
+  }
+
+  /// Largest first, in the base currency. A row left in its own currency is
+  /// not on that scale, since comparing won to dong by digit count says
+  /// nothing, so those rows go last.
+  static int _biggestFirst(ItemSpend a, ItemSpend b) {
+    final aInBase = a.total.currency == Fx.base;
+    final bInBase = b.total.currency == Fx.base;
+    if (aInBase != bInBase) return aInBase ? -1 : 1;
+    return b.total.minor.compareTo(a.total.minor);
   }
 
   /// Shelves as shares of themselves, largest first.

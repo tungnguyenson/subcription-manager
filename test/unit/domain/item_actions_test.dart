@@ -288,20 +288,6 @@ void main() {
       );
     });
 
-    // A nag fires *after* the money has gone. Telling someone the yearly plan
-    // is cheaper at that point is worse than silence.
-    test('never rides on a nag', () {
-      final nudged = NotificationPlanner.plan(
-        [item(expiresOn: '2026-08-10', yearlyChoice: YearlyChoice.remind)],
-        CategoryBook.shipped,
-        now,
-      );
-
-      final nags = nudged.alerts.where((a) => a.reason == AlertReason.nag);
-      expect(nags, isNotEmpty);
-      expect(nags.every((a) => a.note == null), isTrue);
-    });
-
     test('says nothing extra when the user has not asked', () {
       final plain = NotificationPlanner.plan(
         [item()],

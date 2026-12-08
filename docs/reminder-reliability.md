@@ -20,7 +20,7 @@ Năm từ dùng suốt tài liệu, định nghĩa một lần ở đây:
 | **hàng chờ** | Chỗ điện thoại cất các cái hẹn cho tới ngày giờ đã dặn. |
 | **suất** | Một chỗ trong hàng chờ. Điện thoại chỉ nhận số lượng có hạn. |
 | **nấc nhắc** | Một lần nhắc trước hạn, ví dụ "báo trước 3 ngày". Một mục có thể có nhiều nấc. |
-| **nhắc lại sau hạn** | Những lần nhắc **sau** khi ngày hết hạn đã trôi qua, kiểu "vẫn chưa xong". |
+| **thang nhắc** | Các nấc của một mục. Nhiều nhất hai nấc, mặc định một nấc báo trước 3 ngày. |
 
 ## 2. Cơ chế hiện tại
 
@@ -36,18 +36,25 @@ lấy cái hẹn ra và hiện thông báo, kể cả khi app không được m�
 **mọi giới hạn của app đều là giới hạn của cái hàng chờ đó.** Điện thoại nhận bao nhiêu cái
 hẹn, giữ chúng trong bao lâu, và bỏ cái nào khi quá tải, đều do điện thoại quyết.
 
-### 2.2. App tính ra những cái hẹn nào
+### 2.2. Thang nhắc, và những cái hẹn app tính ra
 
-Với mỗi mục còn đang theo dõi và chưa bị tắt nhắc, app sinh ra bốn loại cái hẹn:
+**Thang nhắc là một hoặc hai nấc, chọn trong `1, 3, 7, 14, 30` ngày trước hạn.** Mục mới
+bắt đầu ở một nấc 3 ngày. Đổi được ở ba chỗ, và cả ba nay đưa ra đúng một danh sách: ô
+`Nhắc tôi` trên form thêm mục, hàng `Nhắc hạn` trong Cài đặt cho mục thêm về sau, và màn
+Nhắc hạn của từng mục, nơi duy nhất nói ra ngày cụ thể mỗi nấc rơi vào.
+
+Với mỗi mục còn đang theo dõi và chưa bị tắt nhắc, app sinh ra ba loại cái hẹn:
 
 | Loại | Sinh ra khi nào | Bao nhiêu cái |
 |---|---|---|
-| **Nấc trước hạn** | Theo thang bạn đặt, ví dụ báo trước 7 ngày và 1 ngày | Đúng bằng số nấc |
-| **Nhắc lại sau hạn** | Ngày hết hạn đã qua mà bạn chưa ghi nhận đã xong | Nhiều nhất 14 lần cho mỗi mục |
+| **Nấc trước hạn** | Theo thang bạn đặt, mặc định báo trước 3 ngày | Nhiều nhất hai |
 | **Nhắc kiểm lại ngày** | Nhóm nào bật, ví dụ mỗi 60 ngày kiểm lại hạn SIM | Một cái |
 | **Hoãn** | Bạn tự bấm "nhắc lại sau 3 ngày" | Một cái |
 
-Ba luật đi kèm, đều đáng biết:
+Nghĩa là **một mục chiếm nhiều nhất hai suất trong hoàn cảnh thường**, và đó là con số cả
+phần còn lại của tài liệu này dựa vào.
+
+Hai luật đi kèm, đều đáng biết:
 
 **Cái hẹn đã qua giờ trong hôm nay thì bỏ.** Lúc 18:40, một mục hẹn 08:30 đã hết chuyện để
 nói trong ngày, còn mục hẹn 21:00 thì chưa. So theo từng mục, vì giờ gửi là của từng mục.
@@ -55,37 +62,40 @@ nói trong ngày, còn mục hẹn 21:00 thì chưa. So theo từng mục, vì g
 **Nấc trước hạn qua rồi thì mất hẳn, không dời sang mai.** Một nấc gọi tên một ngày cụ thể
 so với hạn; dời nó sang mai là nói "còn 3 ngày" vào ngày còn hai ngày.
 
-**Nhắc lại sau hạn thì ngược lại, qua rồi thì trượt sang mai.** Câu "vẫn chưa xong" thì mai
-vẫn đúng.
+### 2.3. App không nhắc lại sau khi đã quá hạn
 
-Hai cái trần cho nhắc lại sau hạn: chỉ sinh trong vòng **60 ngày tới**, và nhiều nhất **14
-lần cho mỗi mục**. Nếu không có hai cái trần này thì một mục quá hạn nhắc hàng ngày sẽ sinh
-ra sáu mươi mốt cái hẹn và ăn sạch suất của cả danh sách. Đây là số đo thật: một danh sách
-11 mục, trong đó có **một** mục quá hạn nhắc hàng ngày, trước đây tiêu hết 50 suất và rớt
-21 cái hẹn của các mục khác. Nay nó tiêu 24 suất và không rớt cái nào.
+Trước đây có. Một mục quá hạn nhận thêm một lời nhắc mỗi ngày cho tới khi bạn ghi nhận đã
+xong. Đã bỏ hẳn, và có hai lý do.
 
-Trần 14 lần không phải là app bỏ cuộc sau hai tuần: mỗi lần bạn mở app, nó tính lại và trả
-về hai tuần tiếp theo.
+**Lý do thứ nhất là nguyên tắc.** Thứ đáng gửi là lời nhắc lúc tai nạn chưa xảy ra. Quá hạn
+rồi thì hậu quả tự tới: dịch vụ bị cắt, hoặc nhà cung cấp tự gửi thông báo. Một dòng chữ
+nữa của app ở đó lặp lại tin bạn sắp nhận được từ nơi khác.
 
-### 2.3. Ngân sách 50 suất, và cách chia
+**Lý do thứ hai là cái giá.** Nhắc lại sau hạn là loại cái hẹn duy nhất **không đếm được**:
+một cái mỗi ngày, mãi mãi, chừng nào việc chưa xong. Để trị nó, app phải mang ba luật chia
+phần chỉ tồn tại vì nó. Cả ba đã bỏ cùng nó.
+
+Số đo trước khi bỏ: một danh sách 11 mục, trong đó có **một** mục quá hạn nhắc hằng ngày,
+tiêu hết 50 suất và rớt 21 cái hẹn của các mục khác.
+
+### 2.4. Ngân sách 50 suất, và cách chia
 
 Điện thoại chỉ nhận có hạn, nên app đặt cho mình một ngân sách **50 cái hẹn cho toàn bộ
 danh sách**. Con số 50 ở đâu ra thì mục 5.1 nói.
 
+Vì mỗi mục chiếm nhiều nhất hai suất, phép tính đọc ra được: **50 dịch vụ nếu mỗi mục một
+nấc, 25 dịch vụ nếu mỗi mục hai nấc.** Đó là toàn bộ lý do thang nhắc bị chặn ở hai: mỗi
+nấc thêm vào mua sự chắc chắn cho một mục bằng một nửa số mục app kham được.
+
 Cách chia là **theo vòng**: vòng đầu lấy cái hẹn gần nhất của **từng** mục, vòng hai lấy
-cái thứ hai của từng mục, cứ thế. Mọi mục được nói một lần trước khi mục nào được nói lần
-thứ hai.
+cái thứ hai của từng mục. Mọi mục được nói một lần trước khi mục nào được nói lần thứ hai.
 
 Trước đây app xếp tất cả theo ngày rồi cắt. Nghe hợp lý, nhưng nó cho ra kết quả tệ: một
-mục quá hạn nhắc hàng ngày sinh ra sáu mươi cái ngày gần nhất, chiếm sạch suất, và **mọi
-mục khác im hoàn toàn** mà không màn nào nói ra.
+mục quá hạn nhắc hằng ngày sinh ra sáu mươi cái ngày gần nhất, chiếm sạch suất, và **mọi
+mục khác im hoàn toàn** mà không màn nào nói ra. Loại cái hẹn đó không còn, nhưng luật chia
+theo vòng thì giữ, vì nó là thứ làm con số 25 ở trên đúng.
 
-Trong cùng một vòng, **mọi cái hẹn trước hạn được xếp trên nhắc lại sau hạn**. Lý do là lý
-do app tồn tại: một nấc trước hạn tới lúc còn ngăn được, còn nhắc lại sau hạn tới khi việc
-đã xảy ra, vào đúng ngày nhà cung cấp đang tự gửi thông báo. Xếp thuần theo ngày thì nhắc
-lại sau hạn **luôn** thắng, vì nó bắt đầu từ ngày mai của một cái hạn đã trôi qua.
-
-### 2.4. App tính lại khi nào
+### 2.5. App tính lại khi nào
 
 Ba thời điểm: khi có dòng nào trong dữ liệu đổi, khi bạn mở lại app, và khi app khởi động.
 
@@ -206,13 +216,15 @@ Danh sách những mục **vẫn** mất nhắc hạn nếu bạn không mở ap
 | Chu kỳ tự gõ, ví dụ mỗi 10 ngày | Như trên |
 | Trả góp có số kỳ hữu hạn | Lặp mãi thì nó đòi tiền cả sau khi trả xong kỳ cuối |
 | Gói đã huỷ mà còn hạn dùng | Kỳ đã trả tiền kết thúc vào một ngày, chỉ app mở lên mới đóng được |
-| Nhắc lại sau hạn | Phải nói khác nhau mỗi lần, và phải dừng ngay khi việc xong |
 | Nhắc kiểm lại ngày, mỗi 60 ngày | 60 ngày không khớp kiểu lặp nào |
 | Hoãn nhắc lại sau 3 ngày | Bản chất là một lần |
 
 Ước lượng che phủ: với thang mặc định báo trước 3 ngày, khoảng **81%** ngày đến hạn lặp
-được. Báo trước 7 ngày thì còn **68%**. Báo trước 30 ngày trên gói hàng tháng thì **không
-ngày nào**.
+được. Báo trước 1 ngày thì **87%**. Báo trước 7 ngày còn **68%**. Báo trước 30 ngày trên
+gói hàng tháng thì **không ngày nào**.
+
+**Nấc càng gần hạn thì càng lặp được**, và đó là một trong ba lý do mặc định là 3 ngày chứ
+không phải 7 hay 30. Nếu bạn đang chọn nấc cho một gói hàng tháng thì đây là bảng nên nhìn.
 
 ### 5.4. Vậy mục nào của bạn chắc chắn được nhắc
 
@@ -225,7 +237,7 @@ Bảng này là phần đáng dùng nhất khi bạn tự soát danh sách của
 | Gói hàng tháng, ngày nhắc cố định | **Vẫn nhắc** | **Vẫn nhắc** |
 | Gói hàng tháng, ngày nhắc trôi | **Tịt** | Tịt |
 | Gói hàng quý, nửa năm | Vẫn nhắc kỳ gần nhất | **Tịt** |
-| SIM trả trước, nhắc lại hàng ngày sau hạn | Nhắc trước hạn vẫn tới; nhắc lại sau hạn chỉ có 14 lần | Như bên trái |
+| SIM trả trước | Theo đúng hai dòng gói hàng tháng ở trên | Như bên trái |
 
 Mục hạn dài lại là mục an toàn nhất, và đó là điều ngược với trực giác. Lý do: hộ chiếu còn
 500 ngày có một cái hẹn đặt sẵn cho ngày thứ 497, nằm im trong hàng chờ suốt thời gian đó,
@@ -301,8 +313,11 @@ hứa đầu tiên của app. Lý do đầy đủ ghi ở `docs/product-spec.md`
 | iPhone vứt nhầm cái quan trọng nhất khi quá tải | **Đã sửa**, đưa vào theo thứ tự ngược | Mục 5.1 |
 | Vượt trần trên Android làm mất sạch nhắc hạn | **Đã chặn** bằng ngân sách 50 chung cho hai nền tảng | Mục 2.3 |
 | Chưa cấp quyền mà app vẫn tưởng đã đặt lịch | **Đã sửa**, kiểm quyền trước khi đặt | Mục 5.1 |
-| Một mục quá hạn ăn sạch suất của cả danh sách | **Đã sửa**, chia theo vòng và trần 14 lần | Mục 2.2, 2.3 |
+| Một mục quá hạn ăn sạch suất của cả danh sách | **Đã sửa**, bỏ nhắc lại sau hạn, chia theo vòng | Mục 2.3, 2.4 |
 | Mục hạn xa không có nhắc hạn nào, màn hình lại nói thang đã chạy hết | **Đã sửa**, bỏ trần 60 ngày cho nấc trước hạn | Mục 2.2 |
+| Không trả lời được "bao nhiêu dịch vụ thì đầy" | **Đã sửa**, mỗi mục nhiều nhất hai suất, nên 25 tới 50 dịch vụ | Mục 2.4 |
+| Ba màn hình đưa ra ba danh sách nấc khác nhau | **Đã sửa**, một danh sách `1, 3, 7, 14, 30` | Mục 2.2 |
+| Nấc mặc định đặt trong Cài đặt không được đọc ở đâu cả | **Đã sửa**, mục mới nhận đúng nấc đó | Mục 2.2 |
 | Không mở app một chu kỳ là mất hết nhắc hạn | **Đã sửa một phần**, khoảng 81% ở thang mặc định | Mục 4, 5.2, 5.3 |
 | Gói hàng quý, nửa năm, chu kỳ tự gõ vẫn tịt | **Chưa**, cần lịch hệ thống | Mục 5.3 |
 | Nhắc thừa sau khi đổi ngày mà chưa mở lại app | **Chưa**, là đánh đổi đã chấp nhận | Mục 6.1 |

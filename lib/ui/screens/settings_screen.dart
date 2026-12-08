@@ -15,6 +15,10 @@ class SettingsScreen extends StatelessWidget {
   /// on was never actually scheduled.
   final List<String> droppedReminders;
 
+  /// `43 of 50`, on the schedule row. Null hides the value and leaves the row
+  /// a plain destination.
+  final String? scheduleLine;
+
   final String currencyLabel;
   final String languageLabel;
 
@@ -40,6 +44,13 @@ class SettingsScreen extends StatelessWidget {
   final VoidCallback? onOpenServices;
   final VoidCallback? onOpenSources;
   final VoidCallback? onOpenReminders;
+
+  /// Opens the list of what is actually pending on the phone.
+  ///
+  /// Its own row rather than a link inside Reminders. The row above it is the
+  /// defaults, which is a thing you set; this is a thing you check, and the
+  /// difference is worth two rows.
+  final VoidCallback? onOpenSchedule;
   final VoidCallback? onOpenHistory;
 
   /// Hands the whole list to the system share sheet as one file.
@@ -71,6 +82,7 @@ class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
     super.key,
     this.droppedReminders = const [],
+    this.scheduleLine,
     this.currencyLabel = Fx.defaultBase,
     this.languageLabel = 'English',
     this.onOpenCurrency,
@@ -81,6 +93,7 @@ class SettingsScreen extends StatelessWidget {
     this.onOpenServices,
     this.onOpenSources,
     this.onOpenReminders,
+    this.onOpenSchedule,
     this.onOpenHistory,
     this.onExport,
     this.onOpenCloudBackup,
@@ -134,6 +147,11 @@ class SettingsScreen extends StatelessWidget {
               onTap: onOpenServices,
             ),
             DetailRow.nav(label: S.t.rowReminders, onTap: onOpenReminders),
+            DetailRow.nav(
+              label: S.t.rowSchedule,
+              value: scheduleLine,
+              onTap: onOpenSchedule,
+            ),
             DetailRow.nav(
               label: S.t.rowPaymentSources,
               value: sourcesLine,

@@ -83,6 +83,10 @@ flutter test tool/shots/capture.dart --update-goldens      # chụp lại 9 màn
                                                            # 390x844 vào tool/shots/out/
                                                            # để so với design/handoff
 
+scripts/build-and-install.sh [device-id]                  # build release rồi cài đè lên
+                                                           # iPhone hoặc Android thật,
+                                                           # không bao giờ gỡ app nên
+                                                           # không mất dữ liệu
 flutter build apk --debug && flutter install -d <device-id>   # cài lên máy Android
 adb devices                                                # máy báo "unauthorized" thì
                                                            # phải bấm Allow trên điện thoại
@@ -107,7 +111,7 @@ for f in integration_test/*_test.dart; do flutter test "$f" -d <device-id>; done
 Mất khoảng bốn phút mỗi file trên máy ảo, nên đừng chạy sau từng lần sửa nhỏ. Nhưng
 phải chạy trước khi tin rằng một thay đổi về điều hướng hay bố cục đã xong.
 
-## Sáu mươi mốt cái bẫy đã vấp, đừng vấp lại
+## Sáu mươi ba cái bẫy đã vấp, đừng vấp lại
 
 1. **Thêm cột vào `itemRow` phải sửa hai chỗ**: bước migration của chính nó, và danh sách
    `newColumns` ở bước dựng lại bảng v3. Bước đó copy toàn bộ lược đồ hiện tại ra khỏi
@@ -1613,6 +1617,88 @@ phải chạy trước khi tin rằng một thay đổi về điều hướng ha
     nhau trong danh sách, một cái nhắc mãi mãi, một cái tịt sau một tháng, và trên màn hình
     chúng giống hệt nhau. Đó là lập luận còn lại cho lịch hệ thống, xem `docs/product-spec.md`
     mục 7.6.
+
+62. **Nhắc lại sau hạn đã bỏ hẳn, thang nhắc chặn ở hai nấc, và cột `nag` vẫn ở lại.**
+    `AlertReason.nag` không còn, `_nagAlerts` không còn, và cùng với nó là ba hằng số chỉ
+    tồn tại vì nó: `horizonDays`, `maxNagsPerItem`, và `_beforeTheDeadlineFirst`. Lý do là
+    nguyên tắc của app: thứ đáng gửi là lời nhắc lúc còn ngăn được, còn sau hạn thì hậu quả
+    tự tới và nhà cung cấp tự gửi thông báo. Đo trước khi bỏ: một mục quá hạn nhắc hằng
+    ngày, trong danh sách 11 mục, giữ 40 trên 50 suất.
+
+    **Nhưng `Category.nag` là một cột phải giữ, và đừng xoá nó theo.** Việc thật của nó
+    trong phần còn lại của app là `isObligation` và `isTimeSensitive`, mà hai thứ đó lái
+    kênh thông báo, `ManagePresenter.renews`, `MoneyPresenter`, `SavingsPresenter` và màn
+    History. Xoá cột là đổi nghĩa của năm chỗ không liên quan gì tới nhắc hạn, cộng một
+    bước migration. Cái giá phải chấp nhận: `NagPolicy.daily` và `weekly` giờ không khác
+    nhau ở đâu cả, chỉ `none` với khác `none` là còn ý nghĩa.
+
+    **Thang nhắc: mặc định một nấc 3 ngày, tối đa `Reminders.maxRungs` là hai, chọn trong
+    `[30, 14, 7, 3, 1]`.** Không có 0, vì "đúng ngày hết hạn" là lời nhắc tới lúc không
+    còn thời gian làm gì. Không có Custom nữa. Mục đã mang sẵn một nấc ngoài danh sách,
+    từ bản cũ hay từ file sao lưu, thì **giữ nguyên và vẫn có một hàng riêng** trên màn
+    Reminders, nên không có gì đã đặt bị mất.
+
+    **Trước đây có ba danh sách nấc khác nhau**, và đó là một lỗi im lặng: `Reminders.offered`
+    là `[0, 1, 3, 7]` cho form thêm mục, `AppSettings.offeredLeads` là `[7, 3, 0]` cho màn
+    cài đặt, `RemindersScreen.offeredLeads` là `[30, 7, 3, 1, 0]` cho từng mục. Nấc nào
+    tồn tại phụ thuộc vào người dùng đang đứng ở đâu, và một nấc chọn ở chỗ này không bỏ
+    được ở chỗ kia. Nay cả ba đọc `Reminders.offered`.
+
+    **Và `AppSettings.defaultLeadDays` từng không được đọc ở đâu cả.** Màn cài đặt ghi
+    thẳng là "áp dụng cho mục thêm từ giờ trở đi", nhưng form thêm mục tự lấy
+    `Reminders.defaultLead` còn `TrackedItem.on` lấy cột của nhóm, nên người đặt 7 ngày ở
+    đó vẫn nhận 3 ngày trên mọi mục họ thêm. Nay nó là `AddItemScreen.defaultLeadDays`,
+    truyền từ `app.dart`.
+
+    Ba quyết định về cách chặn, đừng đảo lại mà không đọc:
+
+    - **Đầy thì từ chối, không đẩy cái cũ ra.** Đẩy ra nghĩa là một cú chạm vào ô chưa
+      sáng làm tắt một ô đang sáng ở chỗ khác trên cùng hàng, và người dùng đọc ra thành
+      app làm mất lựa chọn đầu tiên của họ.
+    - **Nấc cuối cùng không tắt được ở form và ở màn cài đặt.** Một mục không có nhắc hạn
+      nào là trạng thái thật, nhưng đường tới nó là công tắc ở màn All services, cái nói
+      rõ nó làm gì. Màn Reminders của từng mục thì tắt hết được, vì ở đó có nút
+      `Tắt mọi nhắc hạn của mục này` đứng ngay dưới.
+    - **Chặn ở cả chỗ vẽ lẫn chỗ ghi.** `_toggleLead` trong `app.dart` từ chối nấc thứ ba
+      dù màn hình đã làm mờ công tắc rồi. Một cái trần chỉ có ở chỗ vẽ là cái trần mà một
+      file sao lưu khôi phục vào hoặc một lối vào thứ hai đi thẳng qua.
+
+    `ChoiceChipPill` có thêm cờ `enabled`, và nó **không** phải là `onTap` bằng null.
+    `onTap` null cho ra một ô trông vẫn sống mà bấm không có gì xảy ra, tức là người dùng
+    đọc cú chạm chết thành app bấm hụt rồi bấm lại. Chú thích cap chỉ hiện **khi hàng đã
+    đầy**, không hiện sẵn: màn cài đặt có luật riêng là chỉ nói trạng thái chứ không dạy
+    cách dùng, và có ba bài test khoá điều đó.
+
+    Nhóm `DOCUMENTS` là **ngoại lệ duy nhất còn giữ mặc định riêng**, `[30, 7]`. Giữ vì
+    hộ chiếu và bằng lái làm bằng lịch hẹn chứ không bằng một cú bấm Trả tiền. Nó vẫn nằm
+    trong trần hai nấc.
+
+    Chốt chặn: nhóm `the ladder cap` trong `test/unit/data/settings_store_test.dart`, nhóm
+    `the reminder rail` trong `test/widget/detail_screens_test.dart`, và bài
+    `a crowded item cannot starve the rest of the list` trong
+    `test/unit/domain/notification_planner_test.dart`.
+
+63. **App tên là SubShield, nhưng chữ `subdock` vẫn còn ở những chỗ đã ghi ra khỏi app,
+    và phải ở lại đó.** Ngày 08/12/2026 đổi tên hiển thị, chữ trên giao diện, tên tệp xuất
+    và bundle id (`space.subshield.app` trên cả hai nền tảng). Không đổi những thứ đã nằm
+    trên máy hoặc trên đám mây của người dùng, vì đổi thì app mới không tìm thấy dữ liệu
+    cũ:
+
+    | Giữ nguyên | Ở đâu | Đổi thì sao |
+    |---|---|---|
+    | `iCloud.space.subdock.subdock` | `Runner.entitlements`, `Info.plist`, `ICloudBackup.containerId` | Bản sao trên iCloud nằm trong container này. Container thuộc về team chứ không thuộc về app, nên bundle id mới vẫn mở được nó |
+    | `subdock-latest.json` | `ICloudBackup.fileName`, `DriveBackup.fileName` | `latest` tra theo tên, nên mọi bản ghi trước khi đổi tên thành vô hình |
+    | `subdock.backup` | `Backup.magic` | Mọi tệp sao lưu đã xuất bị từ chối là "không phải bản sao lưu SubShield" |
+    | `subdock.sqlite`, kênh `subdock.actionable` | `connection.dart`, `notification_scheduler.dart` | Không ai thấy, đổi không được gì |
+
+    Tên package Dart (`package:subdock`) và tên lớp (`SubdockColors`, `SubdockDatabase`)
+    cũng chưa đổi: không người dùng nào thấy, và đổi là chạm vào gần hai trăm tệp.
+
+    Đổi bundle id là một app mới đối với hệ điều hành: cài lên thì app cũ vẫn nằm cạnh,
+    dữ liệu ở lại trong app cũ, phải khôi phục từ bản sao lưu. Bên Android còn một hệ quả
+    nữa: OAuth client kiểu Android khớp theo package name, nên đăng nhập Google Drive chết
+    ở `clientConfigurationError` cho tới khi có client mới cho `space.subshield.app`, xem
+    `docs/backup-and-sync.md` mục 6.2bis.
 
 ## Viết tài liệu
 

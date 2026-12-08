@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:subdock/data/database.dart';
 import 'package:subdock/data/settings_store.dart';
 import 'package:subdock/domain/local_date.dart';
+import 'package:subdock/domain/reminders.dart';
 
 void main() {
   late SubdockDatabase db;
@@ -63,5 +64,38 @@ void main() {
     );
     expect(settings.withDefaultSource('src9').defaultLeadDays, [7]);
     expect(settings.withDefaultSource('src9').remindAt, const LocalTime(9, 0));
+  });
+
+  group('the ladder cap', () {
+    test('a second rung goes on', () {
+      const settings = AppSettings(defaultLeadDays: [3]);
+      expect(settings.withLead(7, true).defaultLeadDays, [7, 3]);
+    });
+
+    // Refused rather than evicting whichever rung was picked first. Evicting
+    // would lose an answer the user gave earlier and say nothing about it.
+    test('a third rung is refused, and nothing already picked is lost', () {
+      const settings = AppSettings(defaultLeadDays: [7, 3]);
+      expect(settings.withLead(1, true).defaultLeadDays, [7, 3]);
+    });
+
+    // A default of no reminder at all turns the app off from a screen that
+    // does not say so. Switching one item off is what the service list is for.
+    test('the last rung cannot be turned off', () {
+      const settings = AppSettings(defaultLeadDays: [3]);
+      expect(settings.withLead(3, false).defaultLeadDays, [3]);
+    });
+
+    test('one of two can be', () {
+      const settings = AppSettings(defaultLeadDays: [7, 3]);
+      expect(settings.withLead(7, false).defaultLeadDays, [3]);
+    });
+
+    // The list every ladder editor offers. Three lists used to disagree, so
+    // which rungs existed depended on which screen the user was standing on.
+    test('every editor offers the same rungs, and none of them is zero', () {
+      expect(AppSettings.offeredLeads, Reminders.offered);
+      expect(Reminders.offered, isNot(contains(0)));
+    });
   });
 }

@@ -129,35 +129,6 @@ void main() {
     expect(stops.last.kind, TimelineKind.deadline);
   });
 
-  // A daily nag enumerates one alert per day to the 60-day horizon. Drawn
-  // literally it would bury every row worth reading.
-  test('a nag run collapses to one row that states its cadence', () {
-    final it = item(
-      expiresOn: '2026-08-28',
-      leadDays: const [],
-      nag: NagPolicy.daily,
-    );
-
-    final nags = build(it).stops.where((s) => s.kind == TimelineKind.nag);
-
-    expect(nags.length, 1);
-    expect(nags.single.date, d('2026-08-29'));
-    expect(nags.single.label, 'Then every day until you mark it as paid');
-  });
-
-  test('a weekly nag says weekly', () {
-    final it = item(
-      expiresOn: '2026-08-28',
-      leadDays: const [],
-      nag: NagPolicy.weekly,
-    );
-
-    expect(
-      build(it).stops.where((s) => s.kind == TimelineKind.nag).single.label,
-      'Then every 7 days until you mark it as paid',
-    );
-  });
-
   test(
     'the soonest notification is marked next, and the deadline never is',
     () {
@@ -176,21 +147,18 @@ void main() {
     },
   );
 
-  // A deadline already behind us still belongs on the timeline: the nags that
-  // follow it make no sense without it.
+  // A deadline already behind us still belongs on the timeline. It is the
+  // only row left on an overdue item with a spent ladder, and dropping it
+  // would leave the block empty on exactly the item the user is looking at.
   test('an overdue deadline stays on the timeline, marked past', () {
-    final it = item(
-      expiresOn: '2026-08-20',
-      leadDays: const [],
-      nag: NagPolicy.daily,
-    );
+    final it = item(expiresOn: '2026-08-20', leadDays: const []);
 
     final stops = build(it).stops;
     final marker = stops.firstWhere((s) => s.kind == TimelineKind.deadline);
 
     expect(marker.date, d('2026-08-20'));
     expect(marker.isPast, isTrue);
-    expect(stops.last.kind, TimelineKind.nag);
+    expect(stops.last.kind, TimelineKind.deadline);
   });
 
   test('an act-by date earlier than expiry gets its own marker', () {
