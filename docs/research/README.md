@@ -42,6 +42,7 @@ manage-links.md          nhánh riêng, xuất hiện giữa đợt
 | [`service-list-review.md`](service-list-review.md) | Danh sách dịch vụ đề xuất ban đầu, để duyệt trước khi thu thập | Đã hoàn thành vai trò. Một số mục trong đó sau này bị bỏ |
 | [`dataset-plan.md`](dataset-plan.md) | Kế hoạch: schema, chia việc cho 10 agent, cách chặn rủi ro | Schema còn đúng. Phần kế hoạch chạy thì đã xong |
 | [`collector-brief.md`](collector-brief.md) | Luật giao cho agent thu thập: luật giá, luật nguồn, định dạng | **Còn dùng được** nếu chạy thêm một đợt thu thập nữa |
+| [`competitors.md`](competitors.md) | Khảo sát đối thủ trên App Store và Google Play ngày 07/12/2026, làm riêng, **không thuộc đợt dựng danh mục**. Bốn nhóm app, icon và tên trong ngành, khoảng trống, đề xuất tên và logo | Đúng tại ngày kiểm. Số đánh giá cũ đi rất nhanh |
 
 ## Ba chỗ dễ hiểu nhầm
 
