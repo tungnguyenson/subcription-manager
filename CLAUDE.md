@@ -107,7 +107,7 @@ for f in integration_test/*_test.dart; do flutter test "$f" -d <device-id>; done
 Mất khoảng bốn phút mỗi file trên máy ảo, nên đừng chạy sau từng lần sửa nhỏ. Nhưng
 phải chạy trước khi tin rằng một thay đổi về điều hướng hay bố cục đã xong.
 
-## Sáu mươi hai cái bẫy đã vấp, đừng vấp lại
+## Sáu mươi ba cái bẫy đã vấp, đừng vấp lại
 
 1. **Thêm cột vào `itemRow` phải sửa hai chỗ**: bước migration của chính nó, và danh sách
    `newColumns` ở bước dựng lại bảng v3. Bước đó copy toàn bộ lược đồ hiện tại ra khỏi
@@ -1673,6 +1673,28 @@ phải chạy trước khi tin rằng một thay đổi về điều hướng ha
     `the reminder rail` trong `test/widget/detail_screens_test.dart`, và bài
     `a crowded item cannot starve the rest of the list` trong
     `test/unit/domain/notification_planner_test.dart`.
+
+63. **App tên là SubShield, nhưng chữ `subdock` vẫn còn ở những chỗ đã ghi ra khỏi app,
+    và phải ở lại đó.** Ngày 08/12/2026 đổi tên hiển thị, chữ trên giao diện, tên tệp xuất
+    và bundle id (`space.subshield.app` trên cả hai nền tảng). Không đổi những thứ đã nằm
+    trên máy hoặc trên đám mây của người dùng, vì đổi thì app mới không tìm thấy dữ liệu
+    cũ:
+
+    | Giữ nguyên | Ở đâu | Đổi thì sao |
+    |---|---|---|
+    | `iCloud.space.subdock.subdock` | `Runner.entitlements`, `Info.plist`, `ICloudBackup.containerId` | Bản sao trên iCloud nằm trong container này. Container thuộc về team chứ không thuộc về app, nên bundle id mới vẫn mở được nó |
+    | `subdock-latest.json` | `ICloudBackup.fileName`, `DriveBackup.fileName` | `latest` tra theo tên, nên mọi bản ghi trước khi đổi tên thành vô hình |
+    | `subdock.backup` | `Backup.magic` | Mọi tệp sao lưu đã xuất bị từ chối là "không phải bản sao lưu SubShield" |
+    | `subdock.sqlite`, kênh `subdock.actionable` | `connection.dart`, `notification_scheduler.dart` | Không ai thấy, đổi không được gì |
+
+    Tên package Dart (`package:subdock`) và tên lớp (`SubdockColors`, `SubdockDatabase`)
+    cũng chưa đổi: không người dùng nào thấy, và đổi là chạm vào gần hai trăm tệp.
+
+    Đổi bundle id là một app mới đối với hệ điều hành: cài lên thì app cũ vẫn nằm cạnh,
+    dữ liệu ở lại trong app cũ, phải khôi phục từ bản sao lưu. Bên Android còn một hệ quả
+    nữa: OAuth client kiểu Android khớp theo package name, nên đăng nhập Google Drive chết
+    ở `clientConfigurationError` cho tới khi có client mới cho `space.subshield.app`, xem
+    `docs/backup-and-sync.md` mục 6.2bis.
 
 ## Viết tài liệu
 

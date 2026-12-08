@@ -218,7 +218,7 @@ void main() {
           isA<BackupFormatException>().having(
             (e) => e.message,
             'message',
-            contains('not a Subdock backup'),
+            contains('not a SubShield backup'),
           ),
         ),
       );

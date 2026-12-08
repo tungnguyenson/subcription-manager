@@ -115,10 +115,7 @@ class NotificationAsk extends StatelessWidget {
                           style: SubdockText.itemName,
                         ),
                         const SizedBox(height: 3),
-                        Text(
-                          S.t.addedToSubdock,
-                          style: SubdockText.itemSubtitle,
-                        ),
+                        Text(S.t.addedToApp, style: SubdockText.itemSubtitle),
                       ],
                     ),
                   ),

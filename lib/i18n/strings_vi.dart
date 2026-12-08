@@ -175,7 +175,7 @@ class ViStrings implements Strings {
   String get onboardRemoveCurrency => 'Bỏ';
   @override
   String get onboardNoRateNote =>
-      'Subdock chỉ mang theo một tỉ giá, giữa đồng và đô la. Chọn đơn vị tiền '
+      'SubShield chỉ mang theo một tỉ giá, giữa đồng và đô la. Chọn đơn vị tiền '
       'khác thì từng loại vẫn cộng riêng được, nhưng không có một con số tổng '
       'gộp chung.';
 
@@ -622,7 +622,7 @@ class ViStrings implements Strings {
 
   @override
   String get cancelDisclaimer =>
-      'Subdock không huỷ hộ bạn được. Nó đưa bạn tới đúng trang, và thôi theo '
+      'SubShield không huỷ hộ bạn được. Nó đưa bạn tới đúng trang, và thôi theo '
       'dõi khi bạn nói là đã xong.';
 
   @override
@@ -640,7 +640,7 @@ class ViStrings implements Strings {
   @override
   String get openedOpenAgain => 'Đã mở · mở lại';
   @override
-  String get cancelledRemove => 'Đã huỷ — bỏ khỏi Subdock';
+  String get cancelledRemove => 'Đã huỷ — bỏ khỏi SubShield';
 
   @override
   String get tierEntertainment => 'Giải trí';
@@ -704,7 +704,8 @@ class ViStrings implements Strings {
   @override
   String get viaNotInCatalogue => 'Không có trong danh mục';
   @override
-  String get whereNotInCatalogue => 'Subdock không biết trang huỷ của mục này';
+  String get whereNotInCatalogue =>
+      'SubShield không biết trang huỷ của mục này';
 
   @override
   String get savingLeadAbout => 'Tiết kiệm khoảng';
@@ -782,7 +783,7 @@ class ViStrings implements Strings {
   String get aboutTitle => 'Giới thiệu';
   @override
   String get aboutLead =>
-      'Subdock theo dõi mọi thứ có ngày hết hạn và nhắc bạn trước khi nó mất '
+      'SubShield theo dõi mọi thứ có ngày hết hạn và nhắc bạn trước khi nó mất '
       'hiệu lực.';
   @override
   String get aboutThisBuild => 'Bản này';
@@ -797,7 +798,7 @@ class ViStrings implements Strings {
       'ô, không phải để nói bạn đang trả bao nhiêu.';
 
   @override
-  String get chooseABackup => 'Chọn một bản sao lưu Subdock';
+  String get chooseABackup => 'Chọn một bản sao lưu SubShield';
 
   // ---- payment sources ----
 
@@ -924,7 +925,7 @@ class ViStrings implements Strings {
   @override
   String scheduleKeepsGoing(int count) =>
       'Trong đó $count cái tự lặp, tức là vẫn tới kể cả khi bạn không mở '
-      'Subdock lần nào nữa.';
+      'SubShield lần nào nữa.';
   @override
   String scheduleSilentHeading(int count) => 'Không được nhắc ($count)';
   @override
@@ -947,7 +948,7 @@ class ViStrings implements Strings {
   String get scheduleReasonLadderDone => 'Mọi nấc đều đã qua';
   @override
   String get scheduleSource =>
-      'Đây là những gì Subdock đã yêu cầu điện thoại giữ, không phải số đọc '
+      'Đây là những gì SubShield đã yêu cầu điện thoại giữ, không phải số đọc '
       'được từ điện thoại.';
 
   @override
@@ -1132,7 +1133,7 @@ class ViStrings implements Strings {
   String get customEllipsis => 'Tự chọn…';
 
   @override
-  String get addedToSubdock => 'Đã thêm vào Subdock';
+  String get addedToApp => 'Đã thêm vào SubShield';
   @override
   String get turnOnReminders => 'Bật nhắc hạn';
   @override
@@ -1168,9 +1169,9 @@ class ViStrings implements Strings {
   String get backupCloudTitle => 'iCloud';
   @override
   String get backupCloudIntro =>
-      'Subdock giữ một bản chép danh sách của bạn trong iCloud của chính bạn, '
+      'SubShield giữ một bản chép danh sách của bạn trong iCloud của chính bạn, '
       'và ghi lại mỗi khi có gì đổi. Không có tài khoản nào và không có máy '
-      'chủ Subdock nào dính vào.';
+      'chủ SubShield nào dính vào.';
   @override
   String get backupLastSaved => 'Lưu gần nhất';
 
@@ -1228,7 +1229,7 @@ class ViStrings implements Strings {
   String get backupDriveTitle => 'Google Drive';
   @override
   String get backupDriveIntro =>
-      'Subdock giữ một bản sao danh sách trong Google Drive của chính bạn, ở '
+      'SubShield giữ một bản sao danh sách trong Google Drive của chính bạn, ở '
       'một thư mục ẩn chỉ app này mở được. Bạn sửa gì thì nó ghi lại bản mới, '
       'và bạn lấy về được trên máy khác.';
   @override
@@ -1237,7 +1238,7 @@ class ViStrings implements Strings {
   String get backupDriveConnect => 'Kết nối tài khoản Google';
   @override
   String get backupDriveConnectNote =>
-      'Subdock không có tài khoản và không có máy chủ. Bản sao đi vào tài '
+      'SubShield không có tài khoản và không có máy chủ. Bản sao đi vào tài '
       'khoản Google bạn chọn, ở một thư mục ẩn với Drive và với mọi app khác. '
       'App không đọc gì khác trong Drive của bạn.';
   @override
@@ -1250,18 +1251,18 @@ class ViStrings implements Strings {
       'Ngắt tài khoản thì bản sao vẫn nằm nguyên trong Drive.';
   @override
   String get backupNoteWholeDevice =>
-      'Subdock không có tài khoản và không có máy chủ. Danh sách của bạn nằm '
+      'SubShield không có tài khoản và không có máy chủ. Danh sách của bạn nằm '
       'trong bản sao lưu của chính chiếc iPhone này, nhưng iOS chỉ khôi phục '
       'nó bằng cách khôi phục cả máy.';
   @override
   String get backupNotePerApp =>
-      'Subdock không có tài khoản và không có máy chủ. Nó chỉ giữ những bản sao '
+      'SubShield không có tài khoản và không có máy chủ. Nó chỉ giữ những bản sao '
       'trong mục này. Bản sao lưu Google của chính máy này cũng có thể mang '
-      'danh sách sang máy mới, theo lịch riêng của nó, và Subdock không can '
+      'danh sách sang máy mới, theo lịch riêng của nó, và SubShield không can '
       'thiệp vào bản đó.';
   @override
   String get backupNoteUnknown =>
-      'Subdock không có tài khoản và không có máy chủ. Những gì bạn thấy trong '
+      'SubShield không có tài khoản và không có máy chủ. Những gì bạn thấy trong '
       'app là bản duy nhất, và gỡ app là mất nó.';
 
   // ---- notifications ----
@@ -1487,10 +1488,10 @@ class ViStrings implements Strings {
   // ---- backup files ----
 
   @override
-  String get backupNotOurs => 'Tệp đó không phải bản sao lưu của Subdock.';
+  String get backupNotOurs => 'Tệp đó không phải bản sao lưu của SubShield.';
   @override
   String get backupTooNew =>
-      'Bản sao lưu đó do một phiên bản Subdock mới hơn ghi ra.';
+      'Bản sao lưu đó do một phiên bản SubShield mới hơn ghi ra.';
   @override
   String backupFileContains(String what) => 'Trong tệp có $what.';
   @override

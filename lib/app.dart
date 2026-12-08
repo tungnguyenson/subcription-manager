@@ -232,7 +232,7 @@ class _SubdockAppState extends State<SubdockApp> with WidgetsBindingObserver {
       currency: currency.base,
       currencies: currency.codes,
       child: MaterialApp(
-        title: 'Subdock',
+        title: 'SubShield',
         debugShowCheckedModeBanner: false,
         theme: buildSubdockTheme(palette),
         home: HomePage(

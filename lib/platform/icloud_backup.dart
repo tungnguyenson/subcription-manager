@@ -27,12 +27,19 @@ class ICloudBackup extends CloudBackup {
   /// `ios/Runner/Runner.entitlements`. A mismatch is not a build error: the
   /// container simply does not resolve and every call comes back
   /// [CloudState.signedOut], which reads on screen as the user's fault.
+  ///
+  /// Still named after Subdock on purpose: the bundle id moved to
+  /// `space.subshield.app`, but a container belongs to the team, not the app,
+  /// and every copy written before the rename lives in this one.
   static const String containerId = 'iCloud.space.subdock.subdock';
 
   /// One file, overwritten. Not a dated series: the container is visible in
   /// the Files app, and a folder that grows a file every time the user edits
   /// an item is a folder they will eventually delete in irritation. The dated
   /// copies are the ones they save by hand through the share sheet.
+  ///
+  /// Keeps the old name: [latest] looks the file up by it, so renaming it
+  /// hides every copy written before the rename.
   static const String fileName = 'subdock-latest.json';
 
   ICloudBackup();

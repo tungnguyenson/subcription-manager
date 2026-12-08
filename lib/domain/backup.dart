@@ -25,6 +25,9 @@ import 'package:subdock/i18n.dart';
 class Backup {
   /// Marks the file as this app's. Checked on import so a JSON file picked by
   /// mistake fails with a sentence rather than an exception.
+  ///
+  /// Still `subdock` after the rename to SubShield: every file already
+  /// written carries this string, and a new one would refuse them all.
   static const String magic = 'subdock.backup';
 
   /// The format's own version, not the database schema's.

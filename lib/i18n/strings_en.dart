@@ -188,7 +188,7 @@ class EnStrings implements Strings {
   String get onboardRemoveCurrency => 'Remove';
   @override
   String get onboardNoRateNote =>
-      'Subdock carries one exchange rate, between the dong and the dollar. In '
+      'SubShield carries one exchange rate, between the dong and the dollar. In '
       'another currency each one still adds up on its own, but there is no '
       'single combined total.';
 
@@ -650,7 +650,7 @@ class EnStrings implements Strings {
 
   @override
   String get cancelDisclaimer =>
-      'Subdock cannot cancel for you. It takes you to the right page and '
+      'SubShield cannot cancel for you. It takes you to the right page and '
       'stops tracking once you say it is done.';
 
   @override
@@ -669,7 +669,7 @@ class EnStrings implements Strings {
   @override
   String get openedOpenAgain => 'Opened · open again';
   @override
-  String get cancelledRemove => 'Cancelled — remove from Subdock';
+  String get cancelledRemove => 'Cancelled — remove from SubShield';
 
   @override
   String get tierEntertainment => 'Entertainment';
@@ -733,7 +733,7 @@ class EnStrings implements Strings {
   @override
   String get viaNotInCatalogue => 'Not in the catalogue';
   @override
-  String get whereNotInCatalogue => 'Subdock has no cancel page for this one';
+  String get whereNotInCatalogue => 'SubShield has no cancel page for this one';
 
   @override
   String get savingLeadAbout => 'Save about';
@@ -811,7 +811,7 @@ class EnStrings implements Strings {
   String get aboutTitle => 'About';
   @override
   String get aboutLead =>
-      'Subdock tracks anything with an expiry date and reminds you before it '
+      'SubShield tracks anything with an expiry date and reminds you before it '
       'lapses.';
   @override
   String get aboutThisBuild => 'This build';
@@ -826,7 +826,7 @@ class EnStrings implements Strings {
       'They are there to fill a field in, not to tell you what you are paying.';
 
   @override
-  String get chooseABackup => 'Choose a Subdock backup';
+  String get chooseABackup => 'Choose a SubShield backup';
 
   // ---- payment sources ----
 
@@ -953,7 +953,7 @@ class EnStrings implements Strings {
   @override
   String scheduleKeepsGoing(int count) =>
       '$count of them repeat on their own, so they keep arriving even if you '
-      'never open Subdock again.';
+      'never open SubShield again.';
   @override
   String scheduleSilentHeading(int count) => 'Getting nothing ($count)';
   @override
@@ -976,7 +976,7 @@ class EnStrings implements Strings {
   String get scheduleReasonLadderDone => 'Every reminder has passed';
   @override
   String get scheduleSource =>
-      'This is what Subdock asked the phone to hold, not a reading taken from '
+      'This is what SubShield asked the phone to hold, not a reading taken from '
       'the phone.';
 
   @override
@@ -1162,7 +1162,7 @@ class EnStrings implements Strings {
   String get customEllipsis => 'Custom…';
 
   @override
-  String get addedToSubdock => 'Added to Subdock';
+  String get addedToApp => 'Added to SubShield';
   @override
   String get turnOnReminders => 'Turn on reminders';
   @override
@@ -1198,8 +1198,8 @@ class EnStrings implements Strings {
   String get backupCloudTitle => 'iCloud';
   @override
   String get backupCloudIntro =>
-      'Subdock keeps a copy of your list in your own iCloud, and writes it '
-      'again whenever something changes. There is no account and no Subdock '
+      'SubShield keeps a copy of your list in your own iCloud, and writes it '
+      'again whenever something changes. There is no account and no SubShield '
       'server involved.';
   @override
   String get backupLastSaved => 'Last saved';
@@ -1261,7 +1261,7 @@ class EnStrings implements Strings {
   String get backupDriveTitle => 'Google Drive';
   @override
   String get backupDriveIntro =>
-      'Subdock keeps one copy of your list in your own Google Drive, in a '
+      'SubShield keeps one copy of your list in your own Google Drive, in a '
       'hidden folder only this app can open. It rewrites the copy whenever '
       'you change something, and you can pull it back on a new phone.';
   @override
@@ -1270,7 +1270,7 @@ class EnStrings implements Strings {
   String get backupDriveConnect => 'Connect a Google account';
   @override
   String get backupDriveConnectNote =>
-      'Subdock has no account and no server. The copy goes to the Google '
+      'SubShield has no account and no server. The copy goes to the Google '
       'account you pick, in a folder hidden from Drive and from every other '
       'app. Nothing else in your Drive is read.';
   @override
@@ -1283,18 +1283,18 @@ class EnStrings implements Strings {
       'Disconnecting leaves the copy in your Drive.';
   @override
   String get backupNoteWholeDevice =>
-      'Subdock has no account and no server. Your list is in this '
+      'SubShield has no account and no server. Your list is in this '
       "iPhone's own backup, but iOS restores that only by restoring the "
       'whole phone.';
   @override
   String get backupNotePerApp =>
-      'Subdock has no account and no server. The copies it keeps are the ones '
+      'SubShield has no account and no server. The copies it keeps are the ones '
       "in this section. This phone's own Google backup may also carry the list "
-      'to a new phone, on its own schedule, and Subdock has no say in that '
+      'to a new phone, on its own schedule, and SubShield has no say in that '
       'one.';
   @override
   String get backupNoteUnknown =>
-      'Subdock has no account and no server. What you see in the app is the '
+      'SubShield has no account and no server. What you see in the app is the '
       'only copy, and removing the app removes it.';
 
   // ---- notifications ----
@@ -1519,10 +1519,10 @@ class EnStrings implements Strings {
   // ---- backup files ----
 
   @override
-  String get backupNotOurs => 'That file is not a Subdock backup.';
+  String get backupNotOurs => 'That file is not a SubShield backup.';
   @override
   String get backupTooNew =>
-      'That backup was written by a newer version of Subdock.';
+      'That backup was written by a newer version of SubShield.';
   @override
   String backupFileContains(String what) => 'The file contains $what.';
   @override

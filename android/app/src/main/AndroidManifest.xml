@@ -4,7 +4,7 @@
     <!-- Lich nhac chay dung gio, khong bi gom vao cua so tiet kiem pin. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <application
-        android:label="Subdock"
+        android:label="SubShield"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:fullBackupContent="@xml/backup_rules"

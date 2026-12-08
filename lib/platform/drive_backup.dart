@@ -39,6 +39,9 @@ class DriveBackup extends CloudBackup {
   /// One file, overwritten. Not a dated series: this is the copy that has to
   /// match the list, and a folder that grows a file per edit is a quota the
   /// user pays for to hold versions no screen in the app can offer them.
+  ///
+  /// Keeps the old name: [latest] looks the file up by it, so renaming it
+  /// hides every copy written before the rename.
   static const String fileName = 'subdock-latest.json';
 
   /// The OAuth client the Android sign-in identifies itself with.
