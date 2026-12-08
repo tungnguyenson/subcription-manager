@@ -70,6 +70,7 @@ abstract final class CalendarPresenter {
     final byDay = <int, List<TrackedItem>>{};
     for (final item in shown) {
       for (final on in actByDatesIn(item, first, last)) {
+        if (_alreadyPaid(item, on, today)) continue;
         (byDay[on.day] ??= []).add(item);
       }
     }
@@ -171,6 +172,20 @@ abstract final class CalendarPresenter {
       count: items.length,
     );
   }
+
+  /// Whether [on] is an occurrence the user has already settled ahead of time.
+  ///
+  /// Mark as paid moves `expiresOn` to the next cycle and leaves `anchorDate`
+  /// alone, so the cycle still works out the occurrence just paid. Drawn, it
+  /// keeps its mark and its countdown, and the grid reads as if the tap did
+  /// nothing while the list beside it has moved the item to next month.
+  ///
+  /// Only from [today] onward. Days gone by stay drawn as the record of the
+  /// cycle they always were, under the same rule [_cell] gives for not
+  /// colouring them: the grid cannot tell paid from unpaid there, and does not
+  /// pretend to.
+  static bool _alreadyPaid(TrackedItem item, LocalDate on, LocalDate today) =>
+      on >= today && on < item.actBy;
 
   /// Every act-by date of [item] landing in [from]..[to], oldest first.
   ///

@@ -331,6 +331,47 @@ void main() {
     });
   });
 
+  group('a payment already made', () {
+    // Mark as paid moves `expiresOn` to the next cycle and leaves the anchor
+    // where it was, so the cycle still works out the occurrence just paid.
+    // Left in, the grid and the row under it say nothing changed, while the
+    // list beside it has already moved the item to next month.
+    final paid = item(
+      'netflix',
+      expiresOn: '2026-09-28',
+      anchorDate: '2026-08-28',
+      cycle: Cycle.monthly,
+    );
+
+    test('leaves the day it was due on, from today onward', () {
+      final view = CalendarPresenter.build([paid], today);
+
+      expect(busyDays(view), isEmpty);
+    });
+
+    test('still lands on the next occurrence', () {
+      final view = CalendarPresenter.build([paid], today, year: 2026, month: 9);
+
+      expect(busyDays(view), [28]);
+    });
+
+    test('a day paid today is gone today too', () {
+      final view = CalendarPresenter.build([paid], d('2026-08-28'));
+
+      expect(busyDays(view), isEmpty);
+    });
+
+    // Days gone by stay, for the reason a late day spells out: the grid draws
+    // the past as a record of the cycle, paid or not, and only colours the one
+    // the item still names.
+    test('stays drawn once the day has gone by', () {
+      final view = CalendarPresenter.build([paid], d('2026-08-30'));
+
+      expect(busyDays(view), [28]);
+      expect(cellOn(view, 28).overdue, isFalse);
+    });
+  });
+
   group('a late day', () {
     // What the list calls Overdue, in one number.
     test('is marked when the item still names it as the date to act by', () {
