@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1024" height="1024">
+  <!-- SubShield, phương án A: nền chuyển màu đậm, vòng và khiên trắng, chữ S lấy màu nền.
+       Ba nhóm có id là ba lớp mà tool/gen_app_icon.py tách ra:
+       background (nền), glyph (vòng gia hạn, khiên, chữ S), mono (bản một màu cho
+       themed icon của Android, mặc định ẩn). -->
+  <defs>
+    <linearGradient id="bg" x1="0.158" y1="-0.092" x2="0.842" y2="1.092">
+      <stop offset="0" stop-color="#4677DE"/>
+      <stop offset="1" stop-color="#2B3F9E"/>
+    </linearGradient>
+    <mask id="s-hole" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+      <rect width="100" height="100" fill="#FFFFFF"/>
+      <use href="#letter-s" fill="#000000"/>
+    </mask>
+    <path id="letter-s" transform="translate(40.61 60.86) scale(0.028 -0.028)" d="M344 -10Q272 -10 221.5 7.5Q171 25 137.5 52.5Q104 80 84.0 110.5Q64 141 54.5 168.5Q45 196 42.5 213.5Q40 231 40 231H196Q196 231 200.5 214.0Q205 197 220.0 174.5Q235 152 266.0 135.5Q297 119 350 119Q415 119 446.0 146.5Q477 174 477 212Q477 246 453.5 266.0Q430 286 381 296L282 315Q222 326 170.5 350.0Q119 374 87.0 416.5Q55 459 55 526Q55 594 89.0 644.5Q123 695 184.5 722.5Q246 750 329 750Q407 750 458.5 727.5Q510 705 540.5 672.5Q571 640 585.5 607.0Q600 574 604.5 552.0Q609 530 609 530H457Q457 530 453.5 544.0Q450 558 437.0 576.0Q424 594 397.5 608.0Q371 622 325 622Q262 622 234.0 594.5Q206 567 206 535Q206 502 234.0 484.0Q262 466 307 457L412 436Q472 425 522.0 399.0Q572 373 601.5 329.5Q631 286 631 222Q631 156 598.0 103.5Q565 51 501.0 20.5Q437 -10 344 -10Z"/>
+    <path id="shield" d="M50 26 C56 29 62 31 68 31.5 V49 C68 61 60 69.5 50 74 C40 69.5 32 61 32 49 V31.5 C38 31 44 29 50 26 Z"/>
+    <path id="ring" d="M50 17 A33 33 0 1 1 18.12 41.46"/>
+    <path id="arrow" d="M20.97 30.83 L25.85 43.53 L10.39 39.39 Z"/>
+  </defs>
+
+  <g id="background">
+    <rect width="100" height="100" fill="url(#bg)"/>
+  </g>
+
+  <g id="glyph">
+    <use href="#ring" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+    <use href="#arrow" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/>
+    <use href="#shield" fill="#FFFFFF"/>
+    <use href="#letter-s" fill="#3352BE"/>
+  </g>
+
+  <g id="mono" display="none">
+    <use href="#ring" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+    <use href="#arrow" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/>
+    <use href="#shield" fill="#FFFFFF" mask="url(#s-hole)"/>
+  </g>
+</svg>
